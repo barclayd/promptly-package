@@ -1,11 +1,13 @@
 ---
 title: Quick Start
-description: Create a client, fetch a prompt, and use it with the Vercel AI SDK in under 5 minutes.
+description: Set up the Promptly TypeScript SDK, fetch a published prompt by ID and pass its messages to the Vercel AI SDK.
 ---
 
 import { Steps, Tabs, TabItem, Aside } from '@astrojs/starlight/components';
 
-This guide walks you through the basic workflow: setting your API key, creating a client, fetching a prompt, and using it with the Vercel AI SDK. By the end, your prompts will be managed in the [Promptly CMS](https://promptlycms.com) - not hardcoded in your codebase.
+Use the SDK to fetch a published prompt and pass it to the Vercel AI SDK. If you already have a prompt in your app, see [how to move it out of code](https://promptlycms.com/guides/move-prompts-out-of-code).
+
+To try the SDK without an API key, [run the local example](https://github.com/barclayd/promptly-package/tree/main/docs/examples). It uses a simulated API to show which prompt version your app receives when a teammate edits a draft, publishes it or pins an earlier version.
 
 <Steps>
 
@@ -18,7 +20,7 @@ This guide walks you through the basic workflow: setting your API key, creating 
    ```
 
    <Aside>
-     Get your API key from the [Promptly CMS dashboard](https://app.promptlycms.com/settings?apiKeys). The SDK reads `PROMPTLY_API_KEY` from the environment automatically if no `apiKey` is passed to the client.
+     Get your API key from the [Promptly CMS dashboard](https://app.promptlycms.com/settings?tab=promptly-api-keys). The SDK reads `PROMPTLY_API_KEY` from the environment automatically if no `apiKey` is passed to the client.
    </Aside>
 
 2. **Create a client**
@@ -132,5 +134,5 @@ Each named prompt on the composer result (like `introPrompt` and `reviewPrompt`)
 - Learn about [fetching prompts](/guides/fetching-prompts/) in detail
 - Explore the [AI SDK integration](/guides/ai-sdk-integration/) guide
 - See the [Client API reference](/reference/client-api/) for `getComposer()` and `getComposers()` details
-- Manage your prompts, models, and versions from the [Promptly CMS dashboard](https://promptlycms.com)
+- Manage your prompts, models, and versions from the [Promptly dashboard](https://app.promptlycms.com/dashboard)
 - Need direct API access? See the [REST API reference](/api/overview/)
