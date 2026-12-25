@@ -31,14 +31,14 @@ export default defineConfig({
       expressiveCode: {
         customizeTheme: replacePurpleTokens,
       },
-      title: 'PromptlyCMS',
+      title: 'Promptly',
       logo: {
         src: './src/assets/logo.webp',
-        alt: 'PromptlyCMS',
+        alt: '',
       },
       favicon: '/favicon.ico',
       description:
-        'Docs for Promptly CMS - connect your AI agent over MCP, or fetch prompts at runtime with the TypeScript SDK and REST API',
+        'Connect your AI agent to Promptly over MCP and fetch published prompts with the TypeScript SDK or REST API.',
       social: [
         {
           icon: 'github',
@@ -55,7 +55,7 @@ export default defineConfig({
           tag: 'meta',
           attrs: {
             property: 'og:image',
-            content: 'https://docs.promptlycms.com/og-image.png',
+            content: 'https://images.keepfre.sh/app/images/og-image.png',
           },
         },
       ],

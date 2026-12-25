@@ -74,6 +74,12 @@ const result = await promptly.getPrompt('review-prompt', {
   Version pinning is useful for production deployments where you want to lock to a known-good prompt version while iterating on a new version in the CMS.
 </Aside>
 
+### What changes when you publish?
+
+For the [delayed delivery example](https://promptlycms.com/#example), a writer adds a request for an order number. While the writer edits the draft, the app still receives version `1.0.0`. Once the team publishes `1.1.0`, a fresh, unpinned read of the same ID picks up the new instructions. Pinning `1.0.0` keeps the previous wording.
+
+[Run the SDK example locally](https://github.com/barclayd/promptly-package/tree/main/docs/examples) to compare the messages. Its local API sends `Cache-Control: no-store`. If your app caches responses, invalidate the cached prompt or wait for expiry before checking a new version.
+
 ## Batch fetch
 
 Use `getPrompts()` to fetch multiple prompts in parallel:
@@ -143,4 +149,4 @@ const { text } = await generateText({
 - Explore the [AI SDK integration](/guides/ai-sdk-integration/) guide
 - Learn about [model resolution](/guides/model-resolution/) and custom resolvers
 - Handle [errors](/guides/error-handling/) from the API
-- Create and version your prompts in the [Promptly CMS](https://promptlycms.com)
+- Create and version [prompts in Promptly](https://app.promptlycms.com/prompts)

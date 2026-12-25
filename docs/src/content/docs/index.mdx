@@ -1,10 +1,10 @@
 ---
-title: 'PromptlyCMS'
-description: Manage, test, and deploy AI prompts without touching code. Let your AI agent write and publish them over MCP, then fetch them at runtime from any stack.
+title: 'TypeScript SDK, REST API and MCP documentation'
+description: Fetch published prompts by ID using the TypeScript SDK or REST API. Connect an agent over MCP to edit and test drafts with your team in Promptly.
 template: splash
 hero:
-  title: 'Your prompts don''t belong in <span class="gradient"><span class="gradient-text">your codebase</span><svg viewBox="0 0 200 12" preserveAspectRatio="none" aria-hidden="true"><path d="M0,8 Q50,0 100,8 T200,8" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" /></svg></span>'
-  tagline: Manage, test, and deploy AI prompts without touching code. Let your AI agent write and publish them, then fetch them at runtime from any stack.
+  title: 'Build with <span class="gradient"><span class="gradient-text">Promptly</span><svg viewBox="0 0 200 12" preserveAspectRatio="none" aria-hidden="true"><path d="M0,8 Q50,0 100,8 T200,8" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" /></svg></span>'
+  tagline: Use the TypeScript SDK or REST API to fetch published prompts in your app. Connect an agent over MCP to edit and test drafts with your team.
   actions:
     - text: Connect your agent
       link: /mcp/connect/
@@ -43,10 +43,10 @@ import { Card, CardGrid, LinkCard, Tabs, TabItem, Aside } from '@astrojs/starlig
 
 ## Connect your agent
 
-Add the Promptly MCP server, sign in, then ask your agent to do the work:
+Add the Promptly MCP server and sign in. Try this request in a project with hardcoded prompts.
 
 ```text wrap
-Find the prompts in this repo that are hardcoded strings. Move each one into Promptly as a draft, with an input schema for its template variables, then replace the string with a getPrompt() call.
+Find one hardcoded prompt in this project. Create a draft in Promptly with a schema for its variables. Preview it with sample data and show me the messages for review before publishing.
 ```
 
 [Set up your agent →](/mcp/connect/)
@@ -82,13 +82,13 @@ pnpm add @promptlycms/prompts
 
 <CardGrid>
   <Card title="Zero Hardcoded Prompts" icon="rocket">
-    Fetch prompts at runtime with `getPrompt()` and `getPrompts()`. Update wording, model, and temperature from the [CMS](https://promptlycms.com) - no code changes, no redeploys.
+    Fetch published prompts by ID with `getPrompt()` or `getPrompts()`. [Move prompts out of code](https://promptlycms.com/guides/move-prompts-out-of-code) so your team can update the copy without a deploy.
   </Card>
   <Card title="AI SDK Integration" icon="puzzle">
     `getPrompt()` returns model, temperature, and messages ready for [Vercel AI SDK](https://ai-sdk.dev/) functions like `generateText()` and `streamText()`.
   </Card>
   <Card title="Multi-Model Auto-Detection" icon="setting">
-    Supports [all AI SDK providers](https://ai-sdk.dev/providers/ai-sdk-providers#provider-support). Automatically resolves models from your CMS config - no manual provider setup.
+    Install your provider package and the SDK resolves supported models from your prompt settings. Use a [custom resolver](/guides/model-resolution/) for other providers.
   </Card>
   <Card title="Codegen for Type Safety" icon="seti:typescript">
     Run `npx promptly generate` to generate typed template variables via declaration merging. Full autocomplete in your editor.
@@ -96,12 +96,14 @@ pnpm add @promptlycms/prompts
   <Card title="Composer Workflows" icon="list-format">
     Orchestrate multi-prompt workflows with `getComposer()`. Combine static content and prompt segments, then assemble results with `formatComposer()`.
   </Card>
-  <Card title="Built for Speed" icon="star">
-    API responses in 50-80ms. Designed for speed-critical applications where every millisecond counts.
+  <Card title="Version Pinning" icon="star">
+    Use the latest published prompt or [pin a version](/guides/fetching-prompts/#version-pinning) while your team tests changes.
   </Card>
 </CardGrid>
 
-### Get started in 3 steps
+### Fetch a support prompt
+
+Follow the [quick start](/getting-started/quick-start/) to configure your API key. Publish a prompt with a `ticket` variable and replace `delivery-reply` with its ID.
 
 ```typescript
 import { createPromptlyClient } from '@promptlycms/prompts';
@@ -109,27 +111,16 @@ import { generateText } from 'ai';
 
 const { getPrompt } = createPromptlyClient();
 
-// fetch your prompt at runtime - no prompts harcoded in your codebase
 const { userMessage, systemMessage, temperature, model } = await getPrompt(
-  'upsellMessage',
+  'delivery-reply',
 );
 
 const { text } = await generateText({
   model,
-  messages: [
-    {
-      role: 'system',
-      content: systemMessage,
-    },
-    {
-      role: 'user',
-      content: userMessage({
-        username,
-        persuasionLevel: 1,
-        recentPurchases,
-      }),
-    },
-  ],
+  system: systemMessage,
+  prompt: userMessage({
+    ticket: 'My delivery was due yesterday. What should I do?',
+  }),
   temperature,
 });
 
@@ -137,5 +128,5 @@ console.log(text);
 ```
 
 <Aside>
-  Manage your prompts, models, and versions from the [Promptly CMS dashboard](https://promptlycms.com). Learn more about what Promptly CMS can do at [promptlycms.com](https://promptlycms.com).
+  [See the prompt CMS workflow](https://promptlycms.com/#example) or [run the local SDK example](https://github.com/barclayd/promptly-package/tree/main/docs/examples) with a simulated API. You can compare the messages before and after publishing without an API key or model call.
 </Aside>

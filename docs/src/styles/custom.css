@@ -53,6 +53,14 @@
   --sl-color-backdrop-overlay: hsla(0, 0%, 5%, 0.66);
 }
 
+:root[data-theme="light"] .site-title img {
+  filter: invert(1);
+}
+
+.sl-link-card .description {
+  color: var(--sl-color-text);
+}
+
 /* Hero - center content and match promptlycms.com h1 */
 .hero {
   grid-template-columns: 1fr !important;
