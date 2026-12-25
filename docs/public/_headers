@@ -19,3 +19,7 @@
   X-Content-Type-Options: nosniff
   X-Frame-Options: DENY
   Referrer-Policy: strict-origin-when-cross-origin
+
+# Keep the example email as plain code when Cloudflare serves this guide.
+/guides/fetching-prompts/
+  Cache-Control: public, max-age=0, must-revalidate, no-transform
