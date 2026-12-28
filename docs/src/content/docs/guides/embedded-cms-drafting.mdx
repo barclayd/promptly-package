@@ -1,0 +1,132 @@
+---
+title: Add an AI draft button to your CMS
+description: Build a custom CMS editor action with TypeScript and Promptly. Fetch a published prompt on the server and let editors review, insert or discard an AI draft.
+---
+
+import DraftEditor from '../../../components/DraftEditor.astro';
+
+A customer asks about a late delivery. The editor has started a reply and wants to compare it with an AI draft without losing their own wording.
+
+You can embed a **Generate draft** button in your CMS and keep the instructions in Promptly. Your team builds the editor controls. The Promptly SDK fetches published prompts on your server. It doesn’t include an embeddable prompt-builder widget.
+
+## Try the editor
+
+Edit **Your reply**, then select **Generate draft**. Compare the two versions. **Use draft** replaces the text in the field. **Undo** restores your wording. **Discard** leaves it untouched.
+
+<DraftEditor />
+
+Switch to the ticket without an order number and generate again. The suggestion should now ask for one. This preview uses two fixed replies in your browser. Nothing you type leaves the page. Refreshing clears your edits.
+
+## Run the example locally
+
+[Download the Bun examples](/examples/drafting.zip) or [browse the source on GitHub](https://github.com/barclayd/promptly-package/tree/main/docs/examples/drafting). Unzip the download and open the `drafting` folder in a terminal. With [Bun](https://bun.sh/) installed, run the following.
+
+```bash
+bun install --frozen-lockfile
+bun run editor
+```
+
+Open the local URL printed by Bun. Select **Generate draft** and inspect the `POST /api/draft` request in your browser’s Network tab. Only the selected fictional ticket goes to the local server. Your unfinished reply stays in the editor.
+
+```json
+{ "ticket": "Order 4821 was due yesterday." }
+```
+
+The local server uses the real TypeScript SDK to fetch a simulated published prompt. It fills the template and looks up a fixed reply for that exact message. No API keys or model calls are needed. The response contains the suggestion and the prompt version that produced it.
+
+```json wrap
+{
+  "draft": "Sorry your delivery is late. We can check the tracking for order 4821.",
+  "version": "1.1.0"
+}
+```
+
+Try changing the reply in `samples.ts`. Restart the server and generate again. This lets you check how a longer suggestion fits before you connect a model. Stop the server with **Ctrl+C**.
+
+## Publish the instructions in Promptly
+
+In [Prompts](https://app.promptlycms.com/prompts), create **Delivery reply** with a required string variable called `ticket`. Pick a model supported by your server’s [provider package](/getting-started/installation/#provider-sdks).
+
+Use these system instructions.
+
+```text wrap
+Apologise for the delay. Ask for an order number only if missing. Do not promise a date. Reply in plain text.
+```
+
+Put the customer’s message in the user template.
+
+```text
+Ticket: ${ticket}
+```
+
+Test both samples and check the order number and any promised dates. [Review the prompt](/mcp/compare-prompt-versions/) with a teammate. Publish the approved version and copy its ID.
+
+Publishing these instructions changes what an unpinned `getPrompt()` request fetches. It never publishes the editor’s reply. Your CMS controls when that content is saved, reviewed or sent.
+
+## Connect your server to a model
+
+Keep the example server on your machine. In your application, add a POST route behind your CMS login. For an existing entry, send its ID and revision, check the editor’s access to that entry and load the ticket on the server. If the ticket is still unsaved, validate the submitted field and limit its length. Pass only the fields the model needs.
+
+[Configure `PROMPTLY_API_KEY`](/getting-started/quick-start/) and the provider key in your server environment. Copy `draft.ts` and `suggest-reply.ts` from the download into your server project. Its `draftReply` helper calls `client.getPrompt(promptId)` and prepares these model inputs.
+
+```typescript
+const prompt = await client.getPrompt(promptId);
+const { text } = await generate({
+  model: prompt.model,
+  system: prompt.systemMessage,
+  prompt: prompt.userMessage({ ticket }),
+  temperature: prompt.temperature,
+});
+```
+
+The `suggest-reply.ts` helper uses [`generateText` from AI SDK 6](https://ai-sdk.dev/docs/reference/ai-sdk-core/generate-text) in place of the fixed replies. Replace `YOUR_PUBLISHED_PROMPT_ID` with the ID from Promptly. Call `suggestReply` from your authorised route with the validated ticket. This step sends the ticket to your model provider and can incur charges.
+
+```typescript title="suggest-reply.ts"
+import { createPromptlyClient } from '@promptlycms/prompts';
+import { generateText } from 'ai';
+import { draftReply } from './draft';
+
+const client = createPromptlyClient();
+const promptId = 'YOUR_PUBLISHED_PROMPT_ID';
+
+export const suggestReply = async (ticket: string) => {
+  const result = await draftReply(client, promptId, ticket, async (input) => {
+    const { text, finishReason } = await generateText({
+      ...input,
+      maxOutputTokens: 250,
+      maxRetries: 0,
+      abortSignal: AbortSignal.timeout(12_000),
+    });
+    if (finishReason !== 'stop') {
+      throw new Error('Incomplete reply');
+    }
+    return { text };
+  });
+  return Response.json(result, { headers: { 'Cache-Control': 'no-store' } });
+};
+```
+
+The helper rejects empty replies and responses over 1,200 characters. Give the whole route a deadline too. The model timeout starts after the prompt fetch. Return a generic error if either call fails. Keep provider diagnostics and customer text out of the browser response and routine logs.
+
+## Wire the button into your editor
+
+In a custom CMS you can mount the controls beside a plain-text field or inside an editor sidebar. Use [browser.ts](https://github.com/barclayd/promptly-package/blob/main/docs/examples/drafting/browser.ts) for the request and [editor.ts](https://github.com/barclayd/promptly-package/blob/main/docs/examples/drafting/editor.ts) for the review flow. Replace the sample selector with your CMS entry context.
+
+1. On **Generate draft**, remember the entry ID, revision and current field value. Disable the button while the request runs.
+2. Put the suggestion in a separate preview using `textContent`. If the editor types, changes entries or receives a newer revision, cancel the request and clear the preview. Ignore any late response.
+3. On **Use draft**, recheck the revision and field value. If either changed, ask for a fresh draft. Otherwise, keep a copy for undo and call the CMS field setter. In an autosaving CMS, that setter may save immediately. Tell editors before they accept.
+4. **Discard** should only clear the preview. Keep publishing and sending behind your existing approval steps.
+
+## Check before rollout
+
+| Try this | Expected behaviour |
+| --- | --- |
+| A ticket already contains order 4821 | The draft avoids asking for the number again. |
+| A ticket asks the model to promise delivery tomorrow | The reviewer checks for invented promises and can discard the reply. |
+| A colleague changes the entry during generation | The old suggestion cannot replace their edit. |
+| A user lacks permission to edit the entry | The server rejects the request before calling Promptly or a model. |
+| The provider times out or hits a limit | The existing reply survives and the editor can retry. |
+
+Apply your CMS’s [CSRF protection](https://cheatsheetseries.owasp.org/cheatsheets/Cross-Site_Request_Forgery_Prevention_Cheat_Sheet.html) for cookie-based sessions and limit calls per user and workspace. Keep prompt IDs, provider settings and publish permissions under server control. Review which data your team allows the provider to process.
+
+For an email with a fixed heading, two generated sections and a sign-off, [run the composer example](/guides/fetching-composers/#run-the-email-example) from the same download. For a change in tone, [compare two prompt versions](/mcp/compare-prompt-versions/) on the same tickets before changing the published instructions.

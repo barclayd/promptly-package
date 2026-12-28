@@ -99,6 +99,10 @@ export default defineConfig({
                   label: 'AI SDK Integration',
                   slug: 'guides/ai-sdk-integration',
                 },
+                {
+                  label: 'Drafts in your CMS',
+                  slug: 'guides/embedded-cms-drafting',
+                },
               ],
             },
             {

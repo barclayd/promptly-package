@@ -1,0 +1,22 @@
+<div id="draft-editor" data-pagefind-ignore>
+  <noscript>Enable JavaScript to try the editor here, or download the example below.</noscript>
+</div>
+
+<script>
+  import { mountEditor } from '../../examples/drafting/editor';
+  import { sampleReply } from '../../examples/drafting/samples';
+
+  const editor = document.getElementById('draft-editor');
+  if (editor) {
+    // The docs preview stays entirely in this tab, even when the reply is edited.
+    mountEditor(editor, async (ticket) => ({
+      draft: sampleReply(`Ticket: ${ticket}`),
+      version: '1.1.0',
+    }));
+  }
+</script>
+
+<style>
+  :global([data-theme="light"]) #draft-editor { color-scheme: light; }
+  :global([data-theme="dark"]) #draft-editor { color-scheme: dark; }
+</style>

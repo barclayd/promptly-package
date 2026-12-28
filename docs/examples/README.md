@@ -20,6 +20,10 @@ The example uses the TypeScript SDK in this checkout. A local HTTP fixture simul
 
 Each read makes a fresh request. The fixture returns `Cache-Control: no-store`. If your app caches prompt responses, invalidate the entry or wait for it to expire before checking a new release.
 
+## Draft a reply or assemble an email
+
+[Run the Bun examples](./drafting/) with the published SDK. [Try the CMS draft button](https://docs.promptlycms.com/guides/embedded-cms-drafting/) in your browser or [preview the email composer](https://docs.promptlycms.com/guides/fetching-composers/#run-the-email-example) with two fixed replies.
+
 ## Try it with your team
 
 Use the [support example](https://promptlycms.com/#example) to compare replies. In your own workspace, publish a prompt with the user template `${ticket}` and use its real ID in the [SDK quick start](https://docs.promptlycms.com/getting-started/quick-start/). Ask a teammate or [connected agent](https://docs.promptlycms.com/mcp/overview/) to edit the draft. Preview the same input before publishing.

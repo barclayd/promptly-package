@@ -10,6 +10,8 @@ TypeScript SDK for the [Promptly CMS](https://promptlycms.com) API. Stop hardcod
 - **Any AI provider** — supports [all providers](https://ai-sdk.dev/providers/ai-sdk-providers#provider-support) supported by the Vercel AI SDK
 - **Structured output** — Zod schemas built from CMS-defined output schemas
 
+[Try the CMS draft button](https://docs.promptlycms.com/guides/embedded-cms-drafting/) or [run the composer example](https://docs.promptlycms.com/guides/fetching-composers/#run-the-email-example) without API keys.
+
 ## Install
 
 ```bash
