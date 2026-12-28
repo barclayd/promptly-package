@@ -1,0 +1,85 @@
+---
+title: Build and preview a multi-prompt email with MCP
+description: Assemble an email from two published prompts in Promptly, check the composer without calling a model and fetch it with the TypeScript SDK.
+---
+
+A [composer](/guides/fetching-composers/) lets you keep a template's fixed text under your team's control while a model writes individual sections. Use MCP to assemble a draft in Promptly. Your application can then fetch the published template by ID.
+
+For a delayed delivery email, the support team wants two generated sections and a fixed sign-off. The acknowledgement should never promise a new delivery date. The next step should ask for an order number only if it's missing.
+
+## Prepare two independent prompts
+
+[Connect your assistant](/mcp/connect/) with **Create and edit drafts**. Leave **Run tests** off for this exercise. Check `get_connection`, then use `search_content` and confirm the IDs with your team before creating anything.
+
+| Prompt | System instructions | User prompt |
+| --- | --- | --- |
+| Delivery acknowledgement | Acknowledge the delay in one sentence. Do not promise a date. | `Ticket: ${ticket}` |
+| Delivery next step | Write one next step. Ask for an order number only if missing. | `Ticket: ${ticket}` |
+
+Both prompts need a required string input named `ticket`. The SDK can run these in parallel, so the second prompt has to work from the ticket alone. If it needs to read the acknowledgement, orchestrate those calls in sequence in your app instead.
+
+Ask a teammate to [review each prompt](/mcp/compare-prompt-versions/) and publish the approved versions. A composer cannot publish its dependencies for you. For a dry run with existing prompts, use `list_versions` to confirm that each has a published version.
+
+## Generate the references
+
+Ask your assistant to call `generate_composer_markup` with these arguments after replacing the two IDs. Use the tool's returned `html` verbatim so the editor can resolve the references.
+
+```json
+{
+  "parts": [
+    { "kind": "raw_html", "html": "<h2>Your delivery</h2>" },
+    { "kind": "prompt", "promptId": "ACKNOWLEDGEMENT_ID" },
+    { "kind": "prompt", "promptId": "NEXT_STEP_ID" },
+    { "kind": "raw_html", "html": "<p>Thanks, the support team</p>" }
+  ]
+}
+```
+
+These references follow the latest published prompts. To keep the wording stable, add a `versionId` from `list_versions` to each prompt part before generating the markup. Use the **version ID**, which is different from a release number like `1.0.0`.
+
+## Save and preview the composer
+
+```text wrap
+Search for a composer named Delayed delivery email. If one exists, show me its link and stop. Otherwise use create_composer with a fresh requestKey, the generated HTML as definition.content, the name Delayed delivery email and a required string field named ticket in definition.config.schema. Return the draft ID and link. Validate the draft with validate_composer and report its resolved dependencies. Do not publish or run models.
+```
+
+Check both resolved prompt IDs and versions. Then ask for `preview_composer` with the returned composer ID.
+
+```json
+{
+  "id": "COMPOSER_ID",
+  "version": { "kind": "draft" },
+  "input": {
+    "source": "supplied",
+    "data": { "ticket": "Order 4821 was due yesterday." }
+  }
+}
+```
+
+Look for `valid: true`, `executed: false` and two `prompt_placeholder` segments in order between the heading and sign-off. View the returned markup as text. A placeholder is the expected result here. To inspect actual copy, [run a composer test](/mcp/tools/#run-tests) with approval for the provider costs.
+
+## Fetch the published email in TypeScript
+
+Have the publisher check the draft revision and dependencies again before publishing. Follow the [SDK quick start](/getting-started/quick-start/) on the server and install the model providers the prompts use. Replace `COMPOSER_ID` with the saved ID.
+
+```typescript
+import { createPromptlyClient } from '@promptlycms/prompts';
+
+const client = createPromptlyClient();
+const email = await client.getComposer('COMPOSER_ID', {
+  input: { ticket: 'Order 4821 was due yesterday.' },
+});
+
+console.log(email.version);
+console.log(email.prompts.map(({ promptId, prompt }) => ({ promptId, prompt })));
+```
+
+This fetch uses your Promptly API key. It prepares both prompts without generating or sending an email. Check that both contain the same ticket. Use fictional inputs when logging prompt text.
+
+When you're ready to generate a draft, pass `generateText` from `ai` to `await email.compose(generateText)`. That makes model calls. For a layout check using fixed sample replies, use [`formatComposer()`](/guides/advanced-composer-patterns/) instead.
+
+## If the output looks wrong
+
+- **A prompt is missing.** Check the ID, publication and any version pin. Regenerate the markup with the intended reference.
+- **A field is blank.** Compare the composer schema and supplied input with both prompt schemas. Preview each prompt on the same example to isolate the mismatch.
+- **A section changed after approval.** Check the prompt references as well as the [composer version](/guides/fetching-composers/#version-pinning). Pinning the template alone leaves unpinned prompt references free to follow later publications.

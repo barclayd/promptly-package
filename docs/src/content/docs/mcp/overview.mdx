@@ -1,11 +1,13 @@
 ---
-title: MCP Server
-description: Let your AI agent create, test and publish prompts and composers in your Promptly workspace.
+title: Promptly MCP server for prompt management
+description: Use a prompt CMS with Claude, Codex, ChatGPT or Cursor. Find prompts, review shared drafts and publish versions with the Promptly MCP server.
 ---
 
 import { Aside, LinkCard } from '@astrojs/starlight/components';
 
-The Promptly MCP server lets AI agents like Claude, Codex, ChatGPT and Cursor work in your Promptly workspace. Your agent can find, write, test and publish prompts and composers, and your team sees the same drafts in the Promptly app.
+Promptly's Model Context Protocol (MCP) server connects Claude, Codex, ChatGPT and Cursor to your team's prompt CMS. An assistant can work on the same draft you see in Promptly. Your application keeps fetching published versions through the [SDK](/getting-started/quick-start/) or [REST API](/api/overview/).
+
+Use the hosted endpoint `https://app.promptlycms.com/mcp` and sign in with your Promptly account. No local server or Promptly API key is required for MCP.
 
 <LinkCard
   title="Connect your agent"
@@ -26,24 +28,23 @@ Agents edit the same shared draft as the Promptly app. Open editors update autom
 
 [Follow a support reply from draft to publication](https://promptlycms.com/#example) to see what your app receives while an agent and a writer work on the same prompt. If you keep prompts in a repository, [compare a prompt CMS with Git](https://promptlycms.com/guides/prompt-cms-vs-git) before moving your workflow.
 
+## Integration guides
+
+| Team question | Walkthrough |
+| --- | --- |
+| How can a writer and reviewer use different assistants on one prompt? | [Connect a team and preview a ticket](/mcp/team-setup/) |
+| Will a wording change fix one case without breaking another? | [Compare a draft against the version in your app](/mcp/compare-prompt-versions/) |
+| How do we keep a fixed email layout while AI writes two sections? | [Build and preview a composer](/mcp/build-a-composer/) |
+| How do I change a prompt from my terminal? | [Manage prompts with Claude Code](https://promptlycms.com/guides/claude-code-mcp-prompts) |
+
 ## Things to ask your agent
 
-Copy one of these into your agent once it's connected.
-
 ```text wrap
-Find the prompts in this repo that are hardcoded strings. Move each one into Promptly as a draft, with an input schema for its template variables, then replace the string with a getPrompt() call.
+Use search_content to find Delivery reply. Show the matching IDs and links so I can choose the right prompt. Do not edit anything.
 ```
 
 ```text wrap
-Create a Promptly composer for a weekly customer email from this brief: <paste brief>. Create the prompts it needs, preview it with sample data, then publish the prompts and the composer.
-```
-
-```text wrap
-Test the draft of our upsell-message prompt against its latest published version on two different models, and summarise the differences.
-```
-
-```text wrap
-Show me what changed in the welcome-email prompt this week, then restore the version from before my last edit.
+For the prompt ID I selected, use list_changes to find this week's edits. Show the most recent diff with get_change. Which changes affect the input schema? Leave the draft as it is.
 ```
 
 ## Permissions
