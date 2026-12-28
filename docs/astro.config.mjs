@@ -65,6 +65,12 @@ export default defineConfig({
           items: [
             { label: 'Overview', slug: 'mcp/overview' },
             { label: 'Connect your agent', slug: 'mcp/connect' },
+            { label: 'Team setup', slug: 'mcp/team-setup' },
+            {
+              label: 'Compare prompt versions',
+              slug: 'mcp/compare-prompt-versions',
+            },
+            { label: 'Build an email composer', slug: 'mcp/build-a-composer' },
             { label: 'Tools', slug: 'mcp/tools' },
           ],
         },

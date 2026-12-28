@@ -1,0 +1,79 @@
+---
+title: Connect AI assistants to a prompt CMS for your team
+description: Connect Claude, Codex, ChatGPT or Cursor to Promptly over MCP. Verify the workspace, preview a support prompt and hand a draft to a reviewer.
+---
+
+Use Promptly's [MCP server](/mcp/overview/) to let a teammate work on a shared prompt from their AI assistant. Start with a read-only connection. You can check the exact messages that would go to a model before anyone edits a draft or spends money on a test.
+
+Suppose your support team wants to stop asking customers for an order number they've already given. The writer uses Claude, the developer uses Codex and the reviewer works in the Promptly editor. They need **one prompt ID** and a sample ticket everyone can use.
+
+## 1. Agree on the test case
+
+Pick a prompt you can share with the assistant. This walkthrough uses a fictional prompt called **Delivery reply**. If you're starting with an empty workspace, [create a prompt](https://app.promptlycms.com/prompts) in the editor and save these fields as a draft.
+
+| Field | Example |
+| --- | --- |
+| Name | Delivery reply |
+| System prompt | Apologise for the delay. Ask for the order number. |
+| User prompt | `Ticket: ${ticket}` |
+| Input schema | One required string called `ticket` |
+
+Keep the prompt link. You can follow the steps with an unpublished draft. If you'd prefer to see the app's side first, the [local SDK example](https://github.com/barclayd/promptly-package/tree/main/docs/examples) simulates a release without an account.
+
+## 2. Connect each assistant
+
+Each teammate signs in with their own Promptly account. Use the [setup instructions for your client](/mcp/connect/#choose-your-agent) and this remote HTTP endpoint.
+
+```text
+https://app.promptlycms.com/mcp
+```
+
+Choose **Read only** and leave **Run tests** off for this first check. OAuth handles sign-in. Keep the API key your app uses and any model provider keys out of chat and shared client configuration.
+
+Ask the assistant to make two read calls.
+
+```text wrap
+Call Promptly's get_connection. Show workspaceId, scopes, authoringAvailable and canRunTests. Then use search_content to find prompts named Delivery reply. Show the matching names, IDs and links. Stop there.
+```
+
+Compare the returned link with the one you saved. Two prompts can share a name. If the ID or workspace differs, stop and check the signed-in account in [MCP connections](https://app.promptlycms.com/settings?tab=mcp). An empty search result alone isn't a reason to create another copy.
+
+## 3. Preview the same ticket
+
+Replace `PROMPT_ID` with the ID you verified. Ask the assistant to call `preview_prompt` with these arguments. The JSON is a tool input, so you can paste it into the conversation alongside your request.
+
+```json
+{
+  "id": "PROMPT_ID",
+  "version": { "kind": "working" },
+  "input": {
+    "source": "supplied",
+    "data": { "ticket": "Order 4821 was due yesterday." }
+  }
+}
+```
+
+For the example above, expect `valid: true`, `executed: false` and the following prepared messages.
+
+```text wrap
+System: Apologise for the delay. Ask for the order number.
+User: Ticket: Order 4821 was due yesterday.
+```
+
+The conflict is visible before generating a reply. The instructions always ask for a number, even though the ticket already contains one. If the messages differ, compare the selected version, schema and any attached snippets. The `working` selector chooses the shared draft when one exists and falls back to the latest publication.
+
+## 4. Give the writer draft access
+
+The writer can [reconnect](/mcp/connect/#troubleshooting) with **Create and edit drafts**. The reviewer can stay read-only. Check `get_connection` again for `mcp:write` on the writer's connection. Leave publication with the teammate who owns the release.
+
+```text wrap
+Read the working copy of PROMPT_ID. If the system prompt contains “Ask for the order number.” exactly once, replace just that sentence with “Ask for the order number only if the ticket doesn't include one.” Keep the input schema, model, snippets and user prompt unchanged. Save the shared draft, validate it and show the link, revision and diff. Stop before running tests or publishing.
+```
+
+The draft is shared as soon as it saves. If someone else edited it first, reread the working copy and review their changes together before reapplying the edit. For an interrupted save, retry the identical request with the original `requestKey` within 24 hours.
+
+## 5. Hand off the review
+
+Send the reviewer the prompt link, saved revision and both sample tickets. The second one should omit the number. Ask them to check the same draft in Promptly or [compare versions over MCP](/mcp/compare-prompt-versions/). A new prompt needs its first publication before an app can fetch it.
+
+When a teammate finishes a trial or changes role, review their connections in [Settings → MCP connections](https://app.promptlycms.com/settings?tab=mcp). Revoke unused connections there. Workspace owners and admins can also revoke a teammate's connection.

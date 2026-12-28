@@ -1,15 +1,15 @@
 ---
-title: Connect your agent
-description: Add the Promptly MCP server to Claude, Codex, ChatGPT or Cursor.
+title: Connect Claude, Codex, ChatGPT or Cursor to Promptly MCP
+description: Configure the hosted MCP server with OAuth, check your Promptly workspace and permissions, and fix sign-in or missing tools.
 ---
 
 import { Steps, Tabs, TabItem, Aside } from '@astrojs/starlight/components';
 
 <Aside type="tip" title="Hand this page to your agent">
-The quickest way to connect. Paste this into Claude Code, Codex or Cursor. Your agent reads this page and runs the setup, and you only sign in.
+Paste this into Claude Code, Codex or Cursor. Review the proposed settings before you sign in.
 
 ```text wrap
-Read https://docs.promptlycms.com/mcp/connect.md, then connect yourself to the Promptly MCP server by following the steps for your app. Run the commands yourself and tell me when I need to sign in.
+Read https://docs.promptlycms.com/mcp/connect.md. Show me the setup for your client and ask before changing existing connections. Connect only to https://app.promptlycms.com/mcp. Let me sign in and choose permissions. Verify access with get_connection and stop.
 ```
 
 You can also select **Copy Markdown** above and paste the whole page into your chat. Every page on this site has a Markdown version: add `.md` to its address. [llms.txt](https://docs.promptlycms.com/llms.txt) lists them all.
@@ -21,7 +21,7 @@ Every agent connects to the same server URL and signs in with your Promptly acco
 https://app.promptlycms.com/mcp
 ```
 
-When you sign in, Promptly asks what the agent may do: **Read only**, **Create and edit drafts** (the default) or **Create, edit, and publish**. **Run tests** is a separate option and is off by default. The commands below request every permission, and you narrow them on that screen. See [permissions](/mcp/overview/#permissions).
+When you sign in, Promptly asks what the agent may do: **Read only**, **Create and edit drafts** (the default) or **Create, edit, and publish**. **Run tests** is a separate option and is off by default. The full setup commands below request all four scopes. For a first preview, select **Read only** and leave tests off. See [permissions](/mcp/overview/#permissions).
 
 <Aside type="tip">
   Already signed in? [Settings → MCP connections](https://app.promptlycms.com/settings?tab=mcp) shows the same setup steps and lists every agent connected to your workspace.
@@ -48,7 +48,7 @@ When you sign in, Promptly asks what the agent may do: **Read only**, **Create a
 
 </Steps>
 
-If you added Promptly before, run `claude mcp remove promptly` first.
+If Promptly is already listed, check the endpoint in `/mcp` before changing it. To replace a local entry, run `claude mcp remove promptly` and add it again. See [Claude Code MCP setup](https://code.claude.com/docs/en/mcp).
 
 **Claude apps (web and desktop)**
 
@@ -78,27 +78,29 @@ On Team and Enterprise plans, a workspace owner adds the connector for the organ
    codex mcp login promptly --scopes mcp:read,mcp:write,mcp:publish,mcp:run
    ```
 
-2. Finish signing in to Promptly in your browser.
+2. Finish signing in to Promptly in your browser. If the first command already prompted you to sign in and you have the permissions you need, skip the login command.
+
+3. Start a new Codex session and check `/mcp`.
 
 </Steps>
 
-If Promptly is already configured, run `codex mcp logout promptly` and repeat only the login command. See [OpenAI's Codex MCP guide](https://developers.openai.com/codex/mcp).
+If Promptly is already configured, check `codex mcp list`. To change permissions, run `codex mcp logout promptly` and repeat only the login command. See [OpenAI's Codex MCP guide](https://developers.openai.com/codex/mcp).
 
 **ChatGPT**
 
 <Steps>
 
-1. Turn on developer mode, then open **Plugins → Create app**.
+1. Open **Plugins**, select **+** and choose **Add custom MCP server**. Name it **Promptly**.
 
-2. Enter `https://app.promptlycms.com/mcp` as the server URL and select **OAuth**.
+2. Under **Connection**, enter `https://app.promptlycms.com/mcp` and choose **OAuth**.
 
-3. Under **Advanced OAuth settings**, keep the detected default (CIMD).
+3. Review the server URL and permissions. If you accept the warning, select **Create as a plugin**. Sign in to Promptly when prompted and review the tools.
 
-4. Create the app and sign in to Promptly.
+4. Select Promptly in a new chat and [verify the connection](#verify-the-connection).
 
 </Steps>
 
-If the actions list is empty, select **Refresh actions**. On Business and Enterprise plans, an administrator may need to enable workspace access. See [OpenAI's developer mode guide](https://help.openai.com/en/articles/12584461-developer-mode-and-mcp-apps-in-chatgpt-beta).
+If your workspace still uses the Apps interface, open **Settings → Apps → Create**, enter the same endpoint, select OAuth and use **Scan Tools** before creating the app. Some workspaces restrict setup to admins. See [OpenAI's custom MCP server instructions](https://help.openai.com/en/articles/12584461-connecting-custom-mcp-servers-in-chatgpt).
 
 </TabItem>
 <TabItem label="Cursor">
@@ -144,6 +146,18 @@ Use `mcp.json` rather than Cursor's `--add-mcp` command, which writes an entry C
 </TabItem>
 </Tabs>
 
+## Verify the connection
+
+Ask in a new conversation with Promptly enabled.
+
+```text wrap
+Call Promptly's get_connection now. Show workspaceId, scopes, authoringAvailable and canRunTests. Do not change anything.
+```
+
+A read-only connection with tests off should include `mcp:read` and report `canRunTests: false`. If `authoringAvailable` is false, you can check the connection and search, but the server has disabled authoring features. Granting more scopes won't enable them.
+
+[Preview a support ticket with your team](/mcp/team-setup/) or [compare a draft with a release](/mcp/compare-prompt-versions/).
+
 ## Let your agent set it up
 
 Want more control than the one-line prompt at the top? Paste the prompt for your agent instead. It spells out each step, and your agent tells you when to sign in to Promptly.
@@ -154,7 +168,7 @@ Want more control than the one-line prompt at the top? Paste the prompt for your
 ```text wrap title="Prompt for Claude Code"
 Connect this Claude Code session to the Promptly MCP server.
 
-1. Run this command. If a server named promptly already exists, run `claude mcp remove promptly` first.
+1. Run this command. If a server named promptly already exists, check its URL and ask before replacing it.
    claude mcp add-json promptly '{"type":"http","url":"https://app.promptlycms.com/mcp","oauth":{"scopes":"mcp:read mcp:write mcp:publish mcp:run"}}'
 2. Tell me to open /mcp, select promptly and sign in to Promptly in my browser. If promptly isn't listed, tell me to restart Claude Code with `claude --continue` first.
 3. Once I've signed in, call Promptly's get_connection tool and tell me which workspace you're connected to and what you're allowed to do.
@@ -170,7 +184,7 @@ The Claude apps can't add connectors themselves, so follow the steps above for t
 ```text wrap title="Prompt for Codex"
 Connect Codex to the Promptly MCP server.
 
-1. Run these commands. They write to ~/.codex, so ask me for approval if your sandbox blocks them. If promptly is already configured, skip the first command and run `codex mcp logout promptly` before logging in.
+1. Run these commands. They write to ~/.codex, so ask me for approval if your sandbox blocks them. If promptly is already configured, check its URL and ask before changing the connection. Skip login if already signed in with the requested permissions.
    codex mcp add promptly --url https://app.promptlycms.com/mcp
    codex mcp login promptly --scopes mcp:read,mcp:write,mcp:publish,mcp:run
 2. The login command opens my browser. Wait for me to finish signing in to Promptly.
@@ -217,9 +231,11 @@ Any agent that supports remote MCP servers over HTTP with OAuth can connect.
 
 ## Troubleshooting
 
-**Tools don't appear after signing in.** Reconnect the server: **Reconnect** in Claude Code's `/mcp`, **Refresh actions** in ChatGPT, or toggle the server off and on in Cursor.
+**Tools don't appear after signing in.** Reconnect the server: **Reconnect** in Claude Code's `/mcp`, refresh the tool list in ChatGPT, or toggle the server off and on in Cursor.
 
-**The agent says it can't publish or run tests.** The connection was granted a narrower permission. Revoke it in [Settings → MCP connections](https://app.promptlycms.com/settings?tab=mcp), then connect again and choose the permission you need. Existing connections never gain permissions on their own.
+**The agent says it can't publish or run tests.** Check `get_connection` for `mcp:publish` or `mcp:run` as applicable. If `canRunTests` is true but a model is unavailable, check `list_available_models` and the workspace's provider settings. If you need to change permissions, revoke the old connection in [Settings → MCP connections](https://app.promptlycms.com/settings?tab=mcp), then connect again and choose the permission you need. Existing connections never gain permissions on their own.
+
+**Sign-in fails or returns to the wrong app.** Check that you used the app endpoint above. For a registered client, compare the full callback URL with the one requested by the client, including its scheme, port and path. After reauthorising, verify the workspace ID again.
 
 **Requests fail with `429 Too Many Requests`.** Each connection can make 120 requests a minute and each workspace 600. Wait for the time in the `Retry-After` header.
 

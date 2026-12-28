@@ -1,5 +1,5 @@
 ---
-title: Tools
+title: Promptly MCP tools and permissions
 description: Every tool the Promptly MCP server offers and the permission each one needs.
 ---
 
@@ -11,7 +11,7 @@ Your agent picks these tools for you, so you rarely need to name them. They're l
 
 | Tool | What it does |
 | --- | --- |
-| `get_connection` | Shows the connected workspace and the agent's current permissions |
+| `get_connection` | Returns the workspace ID, effective scopes, authoring availability and test permission |
 | `search_content` | Finds prompts, composers and snippets by name or description |
 | `get_prompt` | Reads a prompt's draft, working copy, latest or exact published version |
 | `get_composer` | Reads a composer's content, configuration and dependencies |
@@ -53,6 +53,8 @@ Your agent picks these tools for you, so you rarely need to name them. They're l
 | `compare_tests` | Runs two to four versions or model settings side by side with the same input |
 | `get_test_result` | Fetches a previous result again without calling a model |
 
+For worked examples, [preview a ticket](/mcp/team-setup/), [compare prompt versions](/mcp/compare-prompt-versions/) or [check a composer’s dependencies](/mcp/build-a-composer/).
+
 ## Testing costs
 
 Tests call real models using your workspace's provider API keys, so they may cost money.
@@ -60,7 +62,7 @@ Tests call real models using your workspace's provider API keys, so they may cos
 - Model and temperature overrides only apply to that test. Nothing saved changes.
 - Output defaults to 2,048 tokens per call, up to a maximum of 4,096.
 - A composer test runs at most eight prompts. A comparison makes at most 16 model calls.
-- Results are kept for 24 hours. If a test is interrupted, your agent fetches the stored result instead of paying for another run.
+- Results are kept for 24 hours. If a test is interrupted, ask for `get_test_result` on the same connection with the original `requestKey` before starting another paid run.
 
 <Aside>
   Validation and previews never call a model, so your agent can check its work for free before you grant **Run tests**.

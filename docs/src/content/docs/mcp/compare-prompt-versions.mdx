@@ -1,0 +1,83 @@
+---
+title: Compare prompt versions with MCP before publishing
+description: Preview a draft and a published prompt on the same inputs, compare model replies if needed, then verify the version your application fetches.
+---
+
+To check a prompt change, compare the **messages** first. Use `preview_prompt` on both versions with the same ticket. If you need to see how the model responds, run `compare_tests` separately with a fixed model and temperature.
+
+This guide continues the [Delivery reply exercise](/mcp/team-setup/). A writer has changed the instructions so the assistant only asks for an order number when the customer leaves it out. You can review the draft with **Read only** access.
+
+## Choose the two versions
+
+```text wrap
+Call get_connection. For prompt PROMPT_ID, call list_versions and show the shared draft and published versions. Read the draft with get_prompt and record metadata.revision. Compare its instructions, snippets, input schema, model and temperature with the published version our app uses. If you can't tell which version the app uses, ask me. Don't edit, run tests or publish.
+```
+
+Use the same ID for both reads. Check the application's [version pin](/guides/fetching-prompts/#version-pinning) before picking a baseline. For example, an app pinned to `1.0.0` can still serve it after the team publishes `1.1.0`.
+
+| What you want | Value of `version` |
+| --- | --- |
+| Unpublished changes only | `{ "kind": "draft" }` |
+| Most recent publication | `{ "kind": "latest" }` |
+| A specific release | `{ "kind": "published", "version": "1.0.0" }` |
+
+If you get `version_not_found`, check `list_versions`. For a first release, preview the draft against your acceptance criteria and skip the two-version comparison. Avoid using `working` on both sides because that can compare the draft with itself.
+
+## Check the inputs without a model call
+
+Ask the assistant to run `validate_prompt` on the draft. Then use `preview_prompt` with each version and each of these fictional tickets.
+
+| Input for `ticket` | What a good reply should do |
+| --- | --- |
+| Order 4821 was due yesterday. | Acknowledge the delay and avoid asking for the number again. |
+| My delivery was due yesterday. | Ask for the missing order number. |
+
+```text wrap
+For each ticket, preview both versions with the same supplied input. Show the resolved systemMessage and userMessage side by side, including snippet changes. Flag diagnostics, unused fields and unexpected differences. Do not generate replies or change the prompt.
+```
+
+For this edit the user messages should match within each pair. The draft system message should contain the new condition. A preview with `executed: false` shows what the model would receive. It can't tell you whether the model will follow the condition.
+
+## Optional: compare real replies
+
+This step uses your workspace's provider keys and can incur charges. Check `get_connection` for `canRunTests: true` and choose an enabled model from `list_available_models`. You can grant **Run tests** independently of editing and publishing.
+
+Here is one `compare_tests` input for a team pinned to `1.0.0`. Replace the prompt ID, baseline version and both model IDs. Use a new, unique request key for each distinct comparison. Omit the temperature override on models that don't support it.
+
+```json
+{
+  "kind": "prompt",
+  "id": "PROMPT_ID",
+  "requestKey": "delivery-review-4821-001",
+  "input": {
+    "source": "supplied",
+    "data": { "ticket": "Order 4821 was due yesterday." }
+  },
+  "variants": [
+    {
+      "label": "In the app",
+      "version": { "kind": "published", "version": "1.0.0" },
+      "model": "MODEL_ID",
+      "temperature": 0.2
+    },
+    {
+      "label": "Proposed change",
+      "version": { "kind": "draft" },
+      "model": "MODEL_ID",
+      "temperature": 0.2
+    }
+  ]
+}
+```
+
+Run the second ticket separately with a different key. This plan requests four model calls across two comparisons. Score each result against the table and check for invented delivery dates. A single good reply to one ticket is weak evidence.
+
+If the connection drops, use `get_test_result` with the original key on the same connection within 24 hours. Starting over with a new key can bill you again. Test overrides leave the saved configuration unchanged.
+
+## Release the reviewed draft
+
+1. Reread the draft and compare its revision and resolved dependencies with what you reviewed. If either changed, repeat the affected checks.
+2. Have the publisher review the diff and select **Publish** in Promptly. If using `publish_prompt` instead, supply the reviewed `expectedRevision` and a new request key. The tool publishes immediately.
+3. Make a fresh [SDK read](/guides/fetching-prompts/) and check the returned `version`. A pinned app needs a deliberate pin update. For a stale response, [check caches and the prompt ID](https://promptlycms.com/guides/app-using-old-prompt).
+
+If the change causes a regression, [pin the previous release or restore a draft](https://promptlycms.com/guides/roll-back-production-prompt). Restoring an earlier change with `restore_change` leaves the published version in place until you review and publish again.
