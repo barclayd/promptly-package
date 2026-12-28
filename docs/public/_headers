@@ -10,6 +10,10 @@
 /pagefind/*
   Cache-Control: public, max-age=3600, stale-while-revalidate=86400
 
+/examples/drafting.zip
+  Content-Disposition: attachment; filename="drafting.zip"
+  X-Robots-Tag: noindex
+
 # Favicon - cache for 1 week
 /favicon.ico
   Cache-Control: public, max-age=604800

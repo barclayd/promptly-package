@@ -1,0 +1,18 @@
+{
+  "name": "promptly-drafting-examples",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "composer": "bun composer.ts",
+    "editor": "bun cms-draft.ts"
+  },
+  "dependencies": {
+    "@promptlycms/prompts": "0.6.3",
+    "ai": "^6.0.137",
+    "zod": "^4.3.6"
+  },
+  "devDependencies": {
+    "@types/bun": "^1.3.11",
+    "typescript": "^5.9.3"
+  }
+}

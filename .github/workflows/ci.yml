@@ -24,3 +24,11 @@ jobs:
       - run: bun run test
 
       - run: bun run build
+
+      - name: Check drafting examples
+        working-directory: docs/examples/drafting
+        run: |
+          bun install --frozen-lockfile
+          bunx tsc --noEmit
+          bun run composer
+          bun test
