@@ -1,29 +1,65 @@
 ---
-title: Fetching Composers
-description: Fetch composers with getComposer() and run all prompts in parallel with compose().
+title: How to fetch a composer in TypeScript
+description: Run a Promptly email composer example with Bun. Fetch two prompts with getComposer(), preview the HTML without API keys and switch to live generation.
 ---
 
 import { Aside } from '@astrojs/starlight/components';
 
-A composer is a document template that combines static HTML segments with prompt references. `getComposer()` fetches a composer, interpolates your variables, and resolves AI models. Then `compose()` runs every prompt in parallel and assembles the final output — all in one line.
+Use `getComposer(id, { input })` on your server to fetch a published template, fill in its variables and prepare its prompts. You can check the layout with fixed replies before paying for model calls.
 
-Starting with separate prompts? [Build and preview an email composer with MCP](/mcp/build-a-composer/) before fetching it by ID.
+## Run the email example
 
-## Quick example
+[Download the Bun examples](/examples/drafting.zip) or [read composer.ts on GitHub](https://github.com/barclayd/promptly-package/blob/main/docs/examples/drafting/composer.ts). Unzip the download and run these commands inside the `drafting` folder with [Bun](https://bun.sh/).
+
+```bash
+bun install --frozen-lockfile
+bun run composer
+```
+
+The script serves a local copy of the API response for the [delayed delivery email](/mcp/build-a-composer/). It uses the published TypeScript SDK with a local model resolver. You need no keys, workspace or model provider.
+
+Here’s the part to reuse. The heading and sign-off come from the template. The two replies stand in for model output.
+
+```typescript
+const ticket = 'Order 4821 was due yesterday.';
+const email = await client.getComposer('delayed-delivery', { input: { ticket } });
+
+const html = email.formatComposer({
+  deliveryAcknowledgement: { text: 'Sorry your delivery is late.\n' },
+  deliveryNextStep: { text: 'We can check the tracking for order 4821.' },
+});
+```
+
+The script checks that both prompts received `Ticket: Order 4821 was due yesterday.` and prints this exact HTML.
+
+```html wrap
+<h2>Your delivery</h2>Sorry your delivery is late.<br>We can check the tracking for order 4821.<p>Thanks, the support team</p>
+```
+
+**Try removing `\n` from the first reply.** The two prompt references are adjacent. Without the line break, the sentences run together and the script’s output check fails. In a live template, put the separator in the layout so it survives changes in model output.
+
+If a section disappears, check `email.prompts.map(p => p.promptName)`. The key for **Delivery next step** is `deliveryNextStep`. `formatComposer()` skips a missing key. Give different prompts distinct names that stay distinct after conversion to camel case.
+
+## Fetch your published composer
+
+[Configure the SDK](/getting-started/quick-start/) on the server with `PROMPTLY_API_KEY` and [install the providers](/getting-started/installation/#provider-sdks) for both prompts. Use the ID of your published composer in place of `COMPOSER_ID`. Remove the example’s local API and model overrides.
 
 ```typescript
 import { createPromptlyClient } from '@promptlycms/prompts';
 import { generateText } from 'ai';
 
 const promptly = createPromptlyClient();
-
-const { compose } = await promptly.getComposer('article-composer', {
-  input: { topic: 'TypeScript', audience: 'developers' },
+const email = await promptly.getComposer('COMPOSER_ID', {
+  input: { ticket: 'Order 4821 was due yesterday.' },
 });
 
-// One line — runs all prompts in parallel and assembles the output
-const output = await compose(generateText);
+// Stop here to inspect email.version and email.prompts without generating.
+const output = await email.compose(generateText);
 ```
+
+For this email, `compose(generateText)` starts two independent model calls in parallel. Your provider can charge for both. The result is a string. Sending the email is a separate step in your application. [Review the draft in your CMS](/guides/embedded-cms-drafting/) before sending.
+
+The formatter preserves markup. Treat generated text and interpolated fields as untrusted. For a text-only preview use `textContent`. For an HTML preview sanitise the assembled document with an allowlist before rendering it.
 
 ## How it works
 
@@ -36,11 +72,11 @@ Composer output preserves authoring line breaks by default. Empty rich-text para
 
 ## Per-prompt overrides
 
-Pass a wrapper function to customise parameters for every prompt:
+Pass a wrapper to control the output budget of each call in AI SDK 6.
 
 ```typescript
-const output = await compose((prompt) =>
-  generateText({ ...prompt, maxTokens: 500 })
+const output = await email.compose((prompt) =>
+  generateText({ ...prompt, maxOutputTokens: 500 })
 );
 ```
 
@@ -91,26 +127,24 @@ const reportOutput = await reportComposer.compose(generateText);
 
 ## Real-world example
 
-A Next.js API route that fetches a composer and returns the assembled document:
+Call this helper from an authenticated Next.js route after checking edit permissions, validating the input and applying a rate limit. Return JSON so the browser can preview the output as text.
 
 ```typescript
-// app/api/generate-report/route.ts
+// lib/generate-report.ts
 import { createPromptlyClient } from '@promptlycms/prompts';
 import { generateText } from 'ai';
 
 const promptly = createPromptlyClient();
 
-export const POST = async (req: Request) => {
-  const { companyName, quarter } = await req.json();
-
+export const generateReport = async (companyName: string, quarter: string) => {
   const { compose } = await promptly.getComposer('quarterly-report', {
     input: { companyName, quarter },
   });
 
   const report = await compose(generateText);
 
-  return new Response(report, {
-    headers: { 'Content-Type': 'text/html' },
+  return Response.json({ report }, {
+    headers: { 'Cache-Control': 'no-store' },
   });
 };
 ```
