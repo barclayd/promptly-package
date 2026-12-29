@@ -17,6 +17,14 @@ export default defineConfig([
     },
     format: ['esm'],
     banner: { js: '#!/usr/bin/env node' },
-    external: ['zod', 'ai', /^@ai-sdk\//],
+    external: ['zod', 'ai', 'typescript', /^@ai-sdk\//],
+  },
+  {
+    entry: { cli: 'src/cli/audit-standalone.ts' },
+    outDir: 'audit/dist',
+    clean: true,
+    format: ['esm'],
+    banner: { js: '#!/usr/bin/env node' },
+    external: ['typescript'],
   },
 ]);

@@ -1,0 +1,320 @@
+{
+  "name": "Draft a support reply with an editable Promptly prompt",
+  "active": false,
+  "nodes": [
+    {
+      "id": "promptly-support-0",
+      "name": "Run manually",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [0, 240],
+      "parameters": {}
+    },
+    {
+      "id": "promptly-support-1",
+      "name": "Example settings",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [224, 240],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "field-live",
+              "name": "live",
+              "value": false,
+              "type": "boolean"
+            },
+            {
+              "id": "field-promptId",
+              "name": "promptId",
+              "value": "",
+              "type": "string"
+            },
+            {
+              "id": "field-brief",
+              "name": "brief",
+              "value": "Order 4821 was due yesterday. Is it still on its way?",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "promptly-support-2",
+      "name": "Use live prompt?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [448, 240],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "live-mode",
+              "leftValue": "={{ $json.live }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "promptly-support-3",
+      "name": "Check prompt ID",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [644, 112],
+      "parameters": {
+        "jsCode": "if (!/^[a-zA-Z0-9_-]{1,128}$/.test($input.first().json.promptId)) throw new Error('Add a published Promptly ID to Example settings.');\nreturn $input.all();"
+      }
+    },
+    {
+      "id": "promptly-support-4",
+      "name": "Fetch published prompt",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [828, 112],
+      "parameters": {
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 30000,
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          }
+        },
+        "url": "=https://api.promptlycms.com/prompts/{{ encodeURIComponent($json.promptId) }}"
+      }
+    },
+    {
+      "id": "promptly-support-5",
+      "name": "Prepare messages",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1012, 112],
+      "parameters": {
+        "jsCode": "const briefSlot = '${brief}';\nconst { promptId, version, systemMessage, userMessage, config } = $input.first().json;\nconst settings = $('Example settings').first().json;\nif (promptId !== settings.promptId || !version || !systemMessage?.trim() || !userMessage?.includes(briefSlot) || userMessage.replaceAll(briefSlot, '').includes('${')) throw new Error('Publish the documented brief template and verify the prompt ID.');\nif (config?.model !== 'claude-sonnet-4.6' && config?.model !== 'claude-sonnet-4-6') throw new Error('Select Claude Sonnet 4.6 in Promptly.');\nif (!settings.brief.trim() || settings.brief.length > 4000) throw new Error('Enter a brief of 1–4000 characters.');\nconst content = userMessage.replaceAll(briefSlot, () => settings.brief);\nreturn [{ json: { model: 'claude-sonnet-4-6', max_tokens: 500, system: systemMessage, messages: [{ role: 'user', content }] } }];"
+      }
+    },
+    {
+      "id": "promptly-support-6",
+      "name": "Draft with Claude",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1196, 112],
+      "parameters": {
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 30000,
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          }
+        },
+        "method": "POST",
+        "url": "https://api.anthropic.com/v1/messages",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "anthropic-version",
+              "value": "2023-06-01"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ $json }}"
+      }
+    },
+    {
+      "id": "promptly-support-7",
+      "name": "Read draft",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1380, 112],
+      "parameters": {
+        "jsCode": "const response = $input.first().json;\nif (response.stop_reason !== 'end_turn') throw new Error('Review stopped. Claude did not return a complete draft.');\nconst text = response.content.filter(block => block.type === 'text').map(block => block.text).join('\\n').trim();\nif (!text) throw new Error('Empty response.');\nreturn [{ json: { draft: text, version: $('Fetch published prompt').first().json.version, mode: 'live' } }];"
+      }
+    },
+    {
+      "id": "promptly-support-8",
+      "name": "Preview fixed example",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [896, 384],
+      "parameters": {
+        "jsCode": "if ($input.first().json.brief !== \"Order 4821 was due yesterday. Is it still on its way?\") throw new Error('The offline example uses its original brief. Restore the sample or configure live mode.');\nreturn [{ json: {draft: \"I’m sorry your delivery is late. I’ll check the tracking for order 4821 and get back to you.\", version:'sample', mode:'offline'} }];"
+      }
+    },
+    {
+      "id": "promptly-support-9",
+      "name": "Review draft",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1568, 240],
+      "parameters": {
+        "jsCode": "return [{ json: { ...$input.first().json, review: \"Check the order number. Remove any unverified promises before sending.\", sent: false } }];"
+      }
+    },
+    {
+      "id": "promptly-support-10",
+      "name": "How to run",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [-32, -112],
+      "parameters": {
+        "content": "## Support · Preview first\nExecute manually. The offline branch uses a fixed example. Review the result at the last node. Nothing is sent to customers.\n\n[Setup and prompt instructions](https://docs.promptlycms.com/guides/n8n-workflows/#support)",
+        "height": 245,
+        "width": 580,
+        "color": 5
+      }
+    },
+    {
+      "id": "promptly-support-11",
+      "name": "Live setup",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [628, -112],
+      "parameters": {
+        "content": "## Live branch · model fees apply\nChoose a separate Header Auth credential in each HTTP node. Use Authorization with Bearer and your Promptly key for the first and x-api-key with your Anthropic key for the second. Publish a Claude Sonnet 4.6 prompt with the brief variable. Enter its ID in Example settings and switch live to true.",
+        "height": 175,
+        "width": 867,
+        "color": 4
+      }
+    }
+  ],
+  "connections": {
+    "Run manually": {
+      "main": [
+        [
+          {
+            "node": "Example settings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Example settings": {
+      "main": [
+        [
+          {
+            "node": "Use live prompt?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Use live prompt?": {
+      "main": [
+        [
+          {
+            "node": "Check prompt ID",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Preview fixed example",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check prompt ID": {
+      "main": [
+        [
+          {
+            "node": "Fetch published prompt",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch published prompt": {
+      "main": [
+        [
+          {
+            "node": "Prepare messages",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare messages": {
+      "main": [
+        [
+          {
+            "node": "Draft with Claude",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Draft with Claude": {
+      "main": [
+        [
+          {
+            "node": "Read draft",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read draft": {
+      "main": [
+        [
+          {
+            "node": "Review draft",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Preview fixed example": {
+      "main": [
+        [
+          {
+            "node": "Review draft",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataSuccessExecution": "none",
+    "saveDataErrorExecution": "none",
+    "saveManualExecutions": false
+  }
+}

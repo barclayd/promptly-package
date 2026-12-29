@@ -1,0 +1,14 @@
+{
+  "name": "promptly",
+  "metadata": {
+    "description": "Local prompt audit and migration assistance for teams using Promptly CMS."
+  },
+  "owner": { "name": "Promptly" },
+  "plugins": [
+    {
+      "name": "promptly-migrate",
+      "source": "./",
+      "description": "Find hardcoded prompts, identify duplicates and plan a Promptly migration."
+    }
+  ]
+}

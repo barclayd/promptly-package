@@ -1,7 +1,7 @@
 {
   "name": "@promptlycms/prompts",
   "version": "0.6.3",
-  "description": "TypeScript SDK for Promptly CMS — fetch prompts, build Zod schemas, generate typed code",
+  "description": "Prompt management for TypeScript teams. Audit hardcoded prompts, fetch published versions and generate types for the AI SDK.",
   "type": "module",
   "exports": {
     ".": {
@@ -27,13 +27,15 @@
     "types": "tsgo --noEmit",
     "lint": "biome check .",
     "lint:fix": "biome check --write .",
-    "test": "bun test src/__tests__/client src/__tests__/codegen src/__tests__/composer src/__tests__/generate src/__tests__/schema",
+    "test": "bun test src/__tests__/client src/__tests__/codegen src/__tests__/composer src/__tests__/generate src/__tests__/schema src/__tests__/audit",
     "test:smoke": "bun test src/__tests__/smoke.test.ts",
     "test:watch": "bun test --watch",
-    "prepublishOnly": "bun run build"
+    "prepublishOnly": "bun run build",
+    "audit:prompts": "bun src/cli/index.ts audit"
   },
   "dependencies": {
-    "citty": "^0.2.1"
+    "citty": "^0.2.1",
+    "ignore": "^7.0.18"
   },
   "devDependencies": {
     "@ai-sdk/anthropic": "^3.0.63",
@@ -74,5 +76,19 @@
   },
   "publishConfig": {
     "access": "public"
-  }
+  },
+  "homepage": "https://docs.promptlycms.com/",
+  "bugs": {
+    "url": "https://github.com/barclayd/promptly-package/issues"
+  },
+  "keywords": [
+    "prompt-cms",
+    "prompt-management",
+    "prompt-versioning",
+    "prompt-audit",
+    "mcp",
+    "ai-sdk",
+    "typescript",
+    "structured-output"
+  ]
 }

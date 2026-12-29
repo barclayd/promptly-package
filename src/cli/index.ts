@@ -1,7 +1,9 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { defineCommand, runMain } from 'citty';
+import { version } from '../../package.json';
 import { PromptlyError } from '../errors.ts';
+import { auditCommand } from './audit-command.ts';
 import { generate } from './generate.ts';
 
 const detectOutputPath = (): string => {
@@ -44,8 +46,6 @@ const loadEnvFile = (): void => {
     // No .env file — that's fine
   }
 };
-
-loadEnvFile();
 
 const formatPromptlyError = (error: PromptlyError): void => {
   const errorMessages: Record<string, string> = {
@@ -100,6 +100,7 @@ const generateCommand = defineCommand({
   run: async ({ args }) => {
     console.log('@promptlycms/prompts — generating...\n');
 
+    loadEnvFile();
     const apiKey = args['api-key'] ?? process.env.PROMPTLY_API_KEY;
     if (!apiKey) {
       console.error(
@@ -129,10 +130,11 @@ const generateCommand = defineCommand({
 const main = defineCommand({
   meta: {
     name: 'promptly',
-    version: '0.1.0',
+    version,
     description: 'CLI for @promptlycms/prompts',
   },
   subCommands: {
+    audit: auditCommand,
     generate: generateCommand,
   },
 });

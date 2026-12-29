@@ -1,6 +1,8 @@
 # @promptlycms/prompts
 
-TypeScript SDK for the [Promptly CMS](https://promptlycms.com) API. Stop hardcoding prompts in your codebase — manage them in a purpose-built CMS with versioning and instant publishing, then fetch them at runtime with full type safety.
+The TypeScript SDK for [Promptly](https://promptlycms.com), a prompt CMS for AI teams. Fetch published prompts at runtime and generate types for the inputs your app needs.
+
+[Audit a codebase](#prompt-audit) · [Install the migration skill](#migration-skill) · [Try six example apps](https://docs.promptlycms.com/guides/application-templates/) · [Import three n8n workflows](https://docs.promptlycms.com/guides/n8n-workflows/)
 
 - **Zero hardcoded prompts** — fetch prompts at runtime; update wording, models, and settings from the [CMS](https://promptlycms.com) without code changes or redeploys
 - **Runtime client** — `getPrompt()`, `getPrompts()`, `getComposer()`, and `getComposers()` with full TypeScript support
@@ -341,6 +343,54 @@ import { buildZodSchema, schemaFieldsToZodSource } from '@promptlycms/prompts/sc
 | `--api-key` |       | API key (defaults to `PROMPTLY_API_KEY` env var)     |
 | `--output`  | `-o`  | Output path (default: `./promptly-env.d.ts`)         |
 
+## Prompt audit
+
+Find hardcoded prompts in JavaScript and TypeScript before choosing what to move. The scanner reads local source files without executing the project or calling a model. It needs no account or API key.
+
+Run from a checkout with [Bun](https://bun.sh/) and replace `/path/to/app` with your project directory.
+
+```sh
+git clone --depth 1 https://github.com/barclayd/promptly-package.git
+cd promptly-package
+bun install --frozen-lockfile --ignore-scripts
+bun src/cli/index.ts audit /path/to/app --json
+```
+
+With an SDK that lists `audit` in `promptly --help`, run `promptly audit .` from your project. For the [standalone package](https://github.com/barclayd/promptly-package/tree/main/audit), use `promptly-audit .`. Add `--json` for a machine-readable report.
+
+Start with a pair of duplicates. Check the call sites and compare the template inputs before merging them. The report gives file locations, possible input differences, distinct model counts and approximate token lengths. It omits prompt text and input names. File paths can still reveal project details. Review dynamic prompts and imports manually.
+
+## Migration skill
+
+Install the [Promptly migration skill](https://github.com/barclayd/promptly-package/tree/main/skills/promptly-migrate) for a compatible coding agent.
+
+```sh
+npx skills add barclayd/promptly-package --skill promptly-migrate
+```
+
+Or use Claude Code's plugin manager.
+
+```sh
+claude plugin marketplace add barclayd/promptly-package
+claude plugin install promptly-migrate@promptly
+```
+
+> Audit this project locally. Show me which prompts share wording but take different inputs. Recommend one low-risk migration and a rollback plan. Leave the source and workspace unchanged.
+
+## Promptly MCP server
+
+[Connect Claude, Codex, ChatGPT or Cursor](https://docs.promptlycms.com/mcp/connect/) to `https://app.promptlycms.com/mcp` over Streamable HTTP. Sign in through OAuth and choose your workspace and permissions. Cursor needs a [registered client ID](https://app.promptlycms.com/settings/mcp/clients).
+
+Start with read access. Try this in an agent connected to a workspace with a support prompt.
+
+> Check my Promptly connection and find the support reply prompt. Compare its draft with the published version using a fictional late delivery. Show me the resolved messages. Skip model calls and leave both versions unchanged.
+
+To move a prompt, grant draft access and ask the agent to preview the selected draft with fictional inputs. Review the draft before publishing. [Compare versions](https://docs.promptlycms.com/mcp/compare-prompt-versions/), [build a composer](https://docs.promptlycms.com/mcp/build-a-composer/) or [check the tool permissions](https://docs.promptlycms.com/mcp/tools/).
+
+The [MCP Registry manifest](https://github.com/barclayd/promptly-package/blob/main/server.json) describes Promptly’s hosted service. The TypeScript SDK and local audit work independently of this connection.
+
 ## License
 
 MIT
+
+The [standalone audit tool](https://github.com/barclayd/promptly-package/blob/main/audit/LICENSE) and [migration skill](https://github.com/barclayd/promptly-package/blob/main/skills/promptly-migrate/LICENSE) each have a separate MIT license.

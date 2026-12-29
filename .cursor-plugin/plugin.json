@@ -1,0 +1,14 @@
+{
+  "name": "promptly-migrate",
+  "displayName": "Promptly migration",
+  "version": "0.1.0",
+  "description": "Audit hardcoded prompts locally, plan a migration and preview selected drafts in Promptly.",
+  "author": { "name": "Promptly" },
+  "homepage": "https://docs.promptlycms.com/mcp/overview/",
+  "repository": "https://github.com/barclayd/promptly-package",
+  "license": "MIT",
+  "logo": "docs/src/assets/logo.webp",
+  "keywords": ["prompt-management", "typescript", "prompt-cms", "migration"],
+  "category": "developer-tools",
+  "skills": "./skills/"
+}
