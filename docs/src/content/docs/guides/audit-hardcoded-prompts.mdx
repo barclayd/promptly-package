@@ -1,0 +1,59 @@
+---
+title: Find hardcoded AI prompts in a TypeScript project
+description: Run a local prompt audit in JavaScript or TypeScript. Find duplicate instructions and conflicting variables, then plan the first move to a CMS.
+---
+
+Run this from the project directory. The package download needs a network connection. The scanner reads source locally, skips ignored files and writes a report to your terminal. It requires no Promptly login or model key.
+
+```sh
+npx --package=@promptlycms/prompts@0.7.0 promptly audit . --json
+```
+
+## Try it on a small example
+
+Create an empty folder named `demo` and save this as `demo/orders.ts`.
+
+```ts
+const supportPrompt = 'Ask for the order number only if {{ticket}} has none.';
+const followUpPrompt = 'Ask for the order number only if {{ticket}} has none.';
+const returnsPrompt = 'Ask for the order number only if {{message}} has none.';
+```
+
+```sh
+npx --package=@promptlycms/prompts@0.7.0 promptly audit ./demo --json
+```
+
+The first three findings point to the same sentence. Here’s what version 0.7.0 reports for this file.
+
+| Count | Result | What to check |
+| --- | ---: | --- |
+| Prompt candidates | 3 | Which paths actually call a model? |
+| Duplicates | 1 | Does the follow-up need the same release schedule as support? |
+| Input conflicts | 1 | Does the returns workflow send `message` or `ticket`? |
+
+The second result points back to line 1 through `duplicateOf`. The third has a `differentInputsFrom` reference. Replacing every string with the same fetched prompt would break the returns workflow unless its input is mapped first.
+
+The report omits raw prompt text, input names and model IDs. Review file paths before sharing it. The scanner looks for common literal patterns, so prompts assembled across modules can be missed. Length estimates use four characters per token before interpolation.
+
+## Plan one migration
+
+1. Choose a caller and note the exact instructions, variables and published behaviour it needs. Keep the original string available for rollback.
+2. Use the [variable validator](https://promptlycms.com/tools/prompt-variable-validator) with fictional data. Test both “Order 4821 is late” and “My order is late”.
+3. Make a draft. Ask for an order number only on the second ticket. [Compare the rendered messages](/mcp/compare-prompt-versions/) and check that the input name matches what the caller supplies.
+4. Have a teammate review the change before publishing. Switch one caller to the reviewed version. Verify the input and response on both cases before removing the fallback.
+
+## Use a coding agent
+
+Install the [migration skill](https://github.com/barclayd/promptly-package/tree/main/skills/promptly-migrate) in a compatible agent.
+
+```sh
+npx skills add barclayd/promptly-package --skill promptly-migrate
+```
+
+```text wrap
+Audit this project locally. Show one repeated instruction and the callers that use it. Check which input names differ. Propose a migration plan and a rollback. Keep everything local until I choose a prompt.
+```
+
+When you are ready to save a draft, [connect the hosted MCP server](/mcp/connect/) and grant the draft permissions your agent needs. The [official registry entry](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.barclayd%2Fpromptly/versions/latest) lists the endpoint.
+
+The [standalone audit release](https://github.com/barclayd/promptly-package/releases/tag/audit-v0.1.0) also works without installing the SDK. The standalone scanner and migration skill each have their own MIT licence.
