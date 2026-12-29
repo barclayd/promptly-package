@@ -1,6 +1,6 @@
 {
   "name": "@promptlycms/prompts",
-  "version": "0.6.3",
+  "version": "0.7.0",
   "description": "Prompt management for TypeScript teams. Audit hardcoded prompts, fetch published versions and generate types for the AI SDK.",
   "type": "module",
   "exports": {

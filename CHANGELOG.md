@@ -1,5 +1,19 @@
 # @promptlycms/prompts
 
+## 0.7.0
+
+### Minor Changes
+
+- [#38](https://github.com/barclayd/promptly-package/pull/38) [`4e29430`](https://github.com/barclayd/promptly-package/commit/4e294303d3cdedafcf76d7cea5b0acf1e5e8f82b) Thanks [@barclayd](https://github.com/barclayd)! - Add `promptly audit` to find hardcoded prompts, duplicates and variable differences in TypeScript and JavaScript projects. The command runs locally and can emit a JSON report without prompt text.
+
+### Patch Changes
+
+- [#37](https://github.com/barclayd/promptly-package/pull/37) [`0d437ca`](https://github.com/barclayd/promptly-package/commit/0d437ca7d032aa72b6a545107b7aa6f8fb944985) Thanks [@barclayd](https://github.com/barclayd)! - Add a CMS drafting tutorial and runnable examples for previewing a delivery reply and assembling a two-prompt email.
+
+- [#35](https://github.com/barclayd/promptly-package/pull/35) [`db9d01b`](https://github.com/barclayd/promptly-package/commit/db9d01b6490b370699e1be9b6a42eac903374878) Thanks [@barclayd](https://github.com/barclayd)! - Document how to connect a team to Promptly over MCP, compare prompt versions and fetch a published email composer with the SDK.
+
+- [#38](https://github.com/barclayd/promptly-package/pull/38) [`4e29430`](https://github.com/barclayd/promptly-package/commit/4e294303d3cdedafcf76d7cea5b0acf1e5e8f82b) Thanks [@barclayd](https://github.com/barclayd)! - Add six deployable AI application examples and three n8n workflows for teams using published prompts.
+
 ## 0.6.3
 
 ### Patch Changes
