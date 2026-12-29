@@ -1,0 +1,31 @@
+---
+// biome-ignore lint/correctness/noUnusedImports: passed via data-css in the Astro template
+import stylesheet from '../../../examples/apps/public/app.css?url';
+// biome-ignore lint/correctness/noUnusedImports: used for the fragment links in the Astro template
+import { presets } from '../../../examples/apps/public/presets.js';
+---
+
+<div class="app-samples" data-pagefind-ignore>
+  {Object.keys(presets).map((id) => <span id={id} aria-hidden="true"></span>)}
+  <promptly-templates data-css={stylesheet}></promptly-templates>
+  <noscript>Enable JavaScript to try the templates, or download the source below.</noscript>
+</div>
+
+<script>
+  import '../../../examples/apps/public/app.js';
+</script>
+
+<style>
+  @font-face {
+    font-family: "Promptly Inter";
+    src: url("../../../examples/apps/public/inter-latin.woff2") format("woff2");
+    font-style: normal;
+    font-weight: 100 900;
+    font-display: swap;
+  }
+  .app-samples { margin-block: 1.5rem; min-width: 0; }
+  .app-samples > span { display: block; margin: 0; scroll-margin-top: calc(var(--sl-nav-height) + 1.5rem); }
+  .app-samples > promptly-templates { margin: 0; }
+  :global([data-theme="light"]) .app-samples { color-scheme: light; }
+  :global([data-theme="dark"]) .app-samples { color-scheme: dark; }
+</style>

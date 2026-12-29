@@ -1,0 +1,29 @@
+name: Publish Promptly MCP
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  publish:
+    if: github.repository == 'barclayd/promptly-package' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Verify the registry publisher
+        working-directory: ${{ runner.temp }}
+        run: |
+          curl -fsSL https://github.com/modelcontextprotocol/registry/releases/download/v1.8.54/mcp-publisher_linux_amd64.tar.gz -o publisher.tar.gz
+          echo "a46dc7ee31dc9c379e0fae7a1c2a57101f7496c4960fe3656153ec924ab80d75  publisher.tar.gz" | sha256sum --check -
+          tar -xzf publisher.tar.gz mcp-publisher
+      - name: Publish the hosted server metadata
+        run: |
+          "$RUNNER_TEMP/mcp-publisher" validate server.json
+          "$RUNNER_TEMP/mcp-publisher" login github-oidc
+          "$RUNNER_TEMP/mcp-publisher" publish --skip-existing server.json

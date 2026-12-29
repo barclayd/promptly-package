@@ -118,6 +118,8 @@ export default defineConfig({
                 },
               ],
             },
+            { label: 'AI app templates', slug: 'guides/application-templates' },
+            { label: 'n8n workflows', slug: 'guides/n8n-workflows' },
             { label: 'Model Resolution', slug: 'guides/model-resolution' },
             {
               label: 'Structured Output',

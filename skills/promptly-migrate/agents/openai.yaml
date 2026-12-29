@@ -1,0 +1,4 @@
+interface:
+  display_name: "Promptly migration"
+  short_description: "Find hardcoded prompts and plan a move to Promptly"
+  default_prompt: "Use $promptly-migrate to audit my AI prompts and recommend one candidate for a first migration."

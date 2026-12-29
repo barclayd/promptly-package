@@ -7,7 +7,7 @@
   },
   "files": {
     "ignoreUnknown": true,
-    "includes": ["**", "!dist", "!docs/dist", "!docs/.astro"]
+    "includes": ["**", "!dist", "!audit/dist", "!docs/dist", "!docs/.astro"]
   },
   "formatter": {
     "enabled": true,

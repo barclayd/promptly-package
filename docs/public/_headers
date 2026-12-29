@@ -27,3 +27,11 @@
 # Keep the example email as plain code when Cloudflare serves this guide.
 /guides/fetching-prompts/
   Cache-Control: public, max-age=0, must-revalidate, no-transform
+
+/examples/apps.zip
+  Content-Disposition: attachment; filename="promptly-apps.zip"
+  X-Robots-Tag: noindex
+
+/examples/n8n/*
+  Content-Disposition: attachment
+  X-Robots-Tag: noindex

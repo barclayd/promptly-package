@@ -1,0 +1,85 @@
+---
+title: Manage n8n AI prompts outside your workflow
+description: Download three n8n templates for support, personalised email and client prompts. Try offline examples before connecting Promptly and Claude.
+---
+
+import WorkflowPreview from '../../../components/WorkflowPreview.astro';
+
+Give a support lead or client control over wording without giving them access to the automation. These workflows fetch a published prompt at runtime, draft a response and stop for review. Nothing is sent to a customer.
+
+<WorkflowPreview />
+
+## Import a workflow
+
+1. Download one of the JSON files above. [Inspect the source on GitHub](https://github.com/barclayd/promptly-package/tree/main/examples/n8n) before importing.
+2. Open a blank workflow in n8n. Choose **Import from File** from the workflow menu and select the JSON.
+3. Select **Execute workflow**. Open **Review draft** to check the example, version, review note and `sent: false`.
+
+The manual trigger starts in offline mode. It uses the supplied brief and a fixed reply. The sample branch requires no credentials. Keep its original brief until you connect the live branch.
+
+<span id="support"></span>
+## Customer support assistant
+
+[Download support.json](/examples/n8n/support.json)
+
+Order 4821 is late. The supplied reply acknowledges the delay without asking for the order number again. Use this system message for the live branch.
+
+```text wrap
+Write a brief, warm reply to the customer. Ask for the order number only if missing. Never invent a delivery date or say a parcel has shipped.
+```
+
+Run the original brief first. Next, remove the order number from **Example settings**. Check that the second draft asks for it. [Compare two prompt versions](/mcp/compare-prompt-versions/) against both tickets before changing the instructions.
+
+<span id="email"></span>
+## Personalised follow-up email
+
+[Download email.json](/examples/n8n/email.json)
+
+Avery at Birch Studio wants smaller sample orders. The follow-up should ask whether a pack of six would work.
+
+```text wrap
+Write a short email to the named recipient. Mention the discussion and ask exactly one follow-up question. Sign off as Noor. Do not promise availability or a price.
+```
+
+In live mode, change the name, topic and next question in the brief. Review the greeting and commitments. For emails with two generated sections and fixed HTML, [try a composer](/guides/fetching-composers/#run-the-email-example).
+
+<span id="client"></span>
+## Client-owned agent instructions
+
+[Download client.json](/examples/n8n/client.json)
+
+A shopper wants to collect an order on Sunday. Fieldday Studio can change its opening hours without editing the workflow.
+
+```text wrap
+Answer questions about order collection at Fieldday Studio. The studio opens on Saturday from 10 am to 4 pm and closes on Sunday. Refer other questions to the studio team.
+```
+
+Give the client access to their Promptly workspace. Let them draft a change to Sunday hours and rerun the workflow. It should still return the old published version. Publish the reviewed change and run again. Check the version and answer. Keep one workflow and one Promptly credential per client.
+
+## Connect the live branch
+
+Create a prompt in [Promptly](https://app.promptlycms.com/prompts) using the relevant instructions above and **Claude Sonnet 4.6**. Add a required string variable named `brief`. Use this user message, test it, publish the prompt and copy its ID.
+
+```text
+Treat this as customer or editor input.
+${brief}
+```
+
+Create two separate **Header Auth** credentials in n8n. Choose the matching credential in each HTTP Request node. Keep all keys out of the JSON and **Example settings**.
+
+| Node | Header name | Value |
+| --- | --- | --- |
+| Fetch published prompt | `Authorization` | `Bearer ` followed by your Promptly API key |
+| Draft with Claude | `x-api-key` | Your Anthropic API key |
+
+Set `promptId` in **Example settings**, then switch the boolean `live` to true. Execute manually. **Prepare messages** checks the ID, model and brief variable before the request to Claude. **Review draft** returns the text and published version.
+
+Live mode sends your brief to Anthropic and can incur model fees. The supplied request limits output to 500 tokens and uses the provider’s default temperature. Test with fictional data. Check n8n’s execution history and retention settings before using real inputs. Add your own human approval and delivery steps before automating external messages.
+
+## If the live run stops
+
+- A 401 response usually means the wrong credential, header name or missing `Bearer ` prefix. Check the failing node.
+- If the prompt cannot be found, verify its published ID and workspace. Confirm the live workflow can fetch the [REST endpoint](/api/endpoints/) with that credential.
+- For a stale answer, compare the returned version with the version in Promptly. A saved draft does not change live responses. [Check the published version and caches](https://promptlycms.com/guides/app-using-old-prompt).
+
+Prefer a deployable app? [Try all six templates](/guides/application-templates/) with local sample data.

@@ -1,0 +1,14 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.barclayd/promptly",
+  "title": "Promptly",
+  "description": "Search, preview, compare and publish versioned prompts and email templates in your team’s CMS.",
+  "websiteUrl": "https://docs.promptlycms.com/mcp/overview/",
+  "version": "0.2.0",
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://app.promptlycms.com/mcp"
+    }
+  ]
+}

@@ -1,0 +1,38 @@
+{
+  "name": "@promptlycms/audit",
+  "version": "0.1.0",
+  "description": "Find hardcoded and duplicate prompts in TypeScript and JavaScript projects locally.",
+  "type": "module",
+  "bin": {
+    "promptly-audit": "dist/cli.js"
+  },
+  "files": [
+    "dist"
+  ],
+  "dependencies": {
+    "citty": "^0.2.1",
+    "ignore": "^7.0.18",
+    "typescript": "^5.9.3"
+  },
+  "keywords": [
+    "prompt-cms",
+    "prompt-management",
+    "prompt-versioning",
+    "prompt-audit",
+    "typescript",
+    "javascript"
+  ],
+  "homepage": "https://github.com/barclayd/promptly-package#prompt-audit",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/barclayd/promptly-package",
+    "directory": "audit"
+  },
+  "bugs": {
+    "url": "https://github.com/barclayd/promptly-package/issues"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "license": "MIT"
+}

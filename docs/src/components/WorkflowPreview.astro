@@ -1,0 +1,110 @@
+---
+// biome-ignore lint/correctness/noUnusedVariables: rendered by the Astro template
+const downloads = [
+  {
+    name: 'Support assistant',
+    sample: 'Late delivery',
+    slug: 'support',
+    icon: 'M4 14v-3a8 8 0 1 1 16 0v6c0 3-3 4-6 4M4 12h4v6H4zm12 0h4v6h-4z',
+  },
+  {
+    name: 'Personalised email',
+    sample: 'Sample order',
+    slug: 'email',
+    icon: 'M3 5h18v14H3zM3 7l9 6 9-6',
+  },
+  {
+    name: 'Client instructions',
+    sample: 'Collection hours',
+    slug: 'client',
+    icon: 'M3 21V6l12-3v18M15 9h6v12H2M7 9h1m3 0h1m-5 4h1m3 0h1M8 21v-4h3v4',
+  },
+];
+---
+
+<section class="workflow" aria-label="Download workflow templates">
+  <div class="canvas">
+    <svg viewBox="0 0 534 198" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Start manually. Sample mode uses a fixed reply. The optional live route fetches a prompt from Promptly and generates a draft with Claude. Both finish in review.">
+      <g fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round">
+        <path d="M66 88h38M142 88c37 0 21-47 63-47h207c37 0 30 47 59 47" class="live" stroke-dasharray="4 5"/>
+        <path d="M68 88h36m38 0c37 0 21 46 63 46h207c37 0 30-46 59-46" class="local"/>
+      </g>
+      <g class="node">
+        <rect x="26" y="67" width="42" height="42" rx="12"/>
+        <rect x="104" y="67" width="42" height="42" rx="12"/>
+        <rect x="214" y="20" width="42" height="42" rx="12"/>
+        <rect x="351" y="20" width="42" height="42" rx="12"/>
+        <rect x="282" y="113" width="42" height="42" rx="12"/>
+        <rect x="469" y="67" width="42" height="42" rx="12"/>
+      </g>
+      <g fill="none" stroke-width="2" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+        <path class="local" d="M42 79v18l14-9z"/>
+        <path d="M116 87h5c7 0 4-6 11-6h2m-13 6c7 0 4 7 11 7h2m-3-16 3 3-3 3m0 7 3 3-3 3"/>
+        <path d="M228 51V31h10l5 5v15zm4-4v-8h4a2.5 2.5 0 0 1 0 5h-4"/>
+        <path class="claude" d="M372 30v22m-11-11h22m-19-8 16 16m-16 0 16-16m-12-2 8 20m-14-6 20-8m-20 0 20 8m-14 6 8-20"/>
+        <path class="local" d="m299 128-6 6 6 6m8-12 6 6-6 6"/>
+        <path class="local" d="m481 89 6 6 12-14"/>
+      </g>
+      <g text-anchor="middle" fill="currentColor" font-family="inherit" font-weight="550" font-size="13.5">
+        <text x="47" y="130">Run</text>
+        <text x="125" y="130">Mode</text>
+        <text x="235" y="79">Promptly</text>
+        <text x="372" y="79">Claude</text>
+        <text x="303" y="177">Fixed sample</text>
+        <text x="490" y="130">Review</text>
+      </g>
+    </svg>
+  </div>
+  <div class="downloads">
+    {downloads.map(({name,sample,slug,icon})=>(
+      <a href={`/examples/n8n/${slug}.json`} download={`promptly-${slug}.json`} aria-label={`Download the ${name} workflow as JSON`}>
+        <svg aria-hidden="true" viewBox="0 0 24 24"><path d={icon}/></svg>
+        <div><strong>{name}</strong><small>{sample}</small></div>
+        <span>JSON <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 15v4h14v-4M12 3v12m-5-5 5 5 5-5"/></svg></span>
+      </a>
+    ))}
+  </div>
+</section>
+
+<style>
+  .workflow {
+    margin-block: 1.5rem;
+    border-radius: 14px;
+    border: 1px solid var(--sl-color-gray-5);
+    overflow: hidden;
+    --green: #77d5b9;
+    --orange: #fe9665;
+    --dot: #2c2c2c;
+  }
+  :global([data-theme="light"]) .workflow { --green: #13765c; --orange: #bb451c; --dot: #dce1e9; }
+  .workflow :where(div,svg,a,span) { margin:0; }
+  .canvas {
+    background-color: var(--sl-color-gray-6);
+    background-image: radial-gradient(var(--dot) .9px, transparent .95px);
+    background-size: 14px 14px;
+    color: var(--sl-color-white);
+    padding: .6rem .25rem;
+  }
+  .canvas > svg { display:block; width:min(100%,560px); margin:0 auto; }
+  .node { fill:var(--sl-color-black); stroke:var(--sl-color-gray-5); stroke-width:1.35; }
+  .local {stroke:var(--green);}
+  .claude {stroke:var(--orange);}
+  .live {stroke:var(--sl-color-gray-3);}
+  .downloads a {
+    display:flex; align-items:center; gap:.9rem;
+    padding:.9rem 1.15rem; color:var(--sl-color-text);
+    text-decoration:none; border-top:1px solid var(--sl-color-gray-5);
+    font-size:.94rem; line-height:1.35;
+  }
+  .downloads a:hover, .downloads a:focus-visible {background:var(--sl-color-gray-6);}
+  .downloads a:focus-visible {outline-offset:-2px;}
+  .downloads svg {width:1.35rem; height:1.35rem; flex-shrink:0;stroke:currentColor;stroke-width:1.75;fill:none;stroke-linecap:round;stroke-linejoin:round;}
+  .downloads strong {color:var(--sl-color-white);font-weight:550;}
+  .downloads small {display:block; margin-top:.2rem; font-size:.8rem;}
+  .downloads span {display:flex;align-items:center; gap:.4rem; font-size:.8rem; margin-left:auto; font-weight:500;color:var(--sl-color-white);}
+  .downloads span svg {width:1.1rem;height:1.1rem;}
+  @media(max-width:30rem) {
+    .downloads a {padding:.8rem; gap:.6rem;}
+    .canvas text {font-size:16px;}
+  }
+</style>
