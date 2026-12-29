@@ -3,6 +3,7 @@
 // This checks what the sites serve. Google indexing and rankings come from Search Console.
 const marketing = 'https://promptlycms.com';
 const docs = 'https://docs.promptlycms.com';
+const collections = 'https://app.promptlycms.com';
 const previous = Bun.argv[2] ? await Bun.file(Bun.argv[2]).json() : null;
 const inventory = new Set();
 const issues = [];
@@ -34,6 +35,8 @@ const sitemap = async (origin, path, index = false) => {
       const entry = new URL(location.replaceAll('&amp;', '&'));
       if (
         entry.origin !== origin ||
+        (origin === collections &&
+          !/^\/collections(?:\/[\w-]+)?$/.test(entry.pathname)) ||
         entry.username ||
         entry.password ||
         entry.hash ||
@@ -118,12 +121,22 @@ const inspect = async (url) => {
 
 await sitemap(marketing, '/sitemap.xml');
 await sitemap(docs, '/sitemap-index.xml', true);
+await sitemap(collections, '/collections/sitemap.xml');
 const completeInventory = issues.length === 0;
 const required = [
   `${marketing}/`,
   `${marketing}/guides`,
   `${docs}/`,
   `${docs}/mcp/overview/`,
+  `${marketing}/tools`,
+  `${marketing}/challenge`,
+  `${marketing}/templates`,
+  `${marketing}/research`,
+  `${marketing}/compare`,
+  `${collections}/collections`,
+  `${docs}/guides/application-templates/`,
+  `${docs}/guides/n8n-workflows/`,
+  `${docs}/guides/audit-hardcoded-prompts/`,
 ];
 for (const url of required) {
   if (completeInventory && !inventory.has(url)) {
