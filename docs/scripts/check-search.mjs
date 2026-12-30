@@ -8,6 +8,7 @@ const previous = Bun.argv[2] ? await Bun.file(Bun.argv[2]).json() : null;
 const inventory = new Set();
 const issues = [];
 const titles = new Map();
+const descriptions = new Map();
 
 const read = async (url) => {
   const response = await fetch(url, {
@@ -59,6 +60,23 @@ const sitemap = async (origin, path, index = false) => {
   }
 };
 
+const inspectMarkdown = async (url) => {
+  const file =
+    url === docs + '/' ? docs + '/index.md' : url.slice(0, -1) + '.md';
+  const response = await fetch(file, {
+    method: 'HEAD',
+    redirect: 'manual',
+    signal: AbortSignal.timeout(15000),
+  });
+  if (
+    response.status !== 200 ||
+    !response.headers.get('content-type')?.includes('text/markdown') ||
+    !response.headers.get('link')?.includes('<' + url + '>; rel="canonical"')
+  ) {
+    issues.push(file + ' — check Markdown availability and canonical header');
+  }
+};
+
 const inspect = async (url) => {
   try {
     const response = await read(url);
@@ -70,7 +88,13 @@ const inspect = async (url) => {
     let title = '';
     let headings = 0;
     let description = '';
+    let image = '';
     const html = new HTMLRewriter()
+      .on('meta[property="og:image"]', {
+        element: (el) => {
+          image = el.getAttribute('content') || '';
+        },
+      })
       .on('title', {
         text: (chunk) => {
           title += chunk.text;
@@ -114,6 +138,21 @@ const inspect = async (url) => {
       issues.push(`${url} — same title as ${titles.get(title)}`);
     }
     titles.set(title, url);
+    if (descriptions.has(description)) {
+      issues.push(
+        url + ' — same description as ' + descriptions.get(description),
+      );
+    }
+    descriptions.set(description, url);
+    if (
+      !image.startsWith('https://') ||
+      !robots.some((value) => value?.includes('max-image-preview:large'))
+    ) {
+      issues.push(url + ' — check preview image and robots metadata');
+    }
+    if (url.startsWith(docs + '/')) {
+      await inspectMarkdown(url);
+    }
   } catch (error) {
     issues.push(`${url} — ${error.message}`);
   }
