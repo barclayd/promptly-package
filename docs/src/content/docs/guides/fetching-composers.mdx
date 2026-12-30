@@ -7,6 +7,26 @@ import { Aside } from '@astrojs/starlight/components';
 
 Use `getComposer(id, { input })` on your server to fetch a published template, fill in its variables and prepare its prompts. You can check the layout with fixed replies before paying for model calls.
 
+## Fetch a composer and format the email
+
+Use a [configured client](/getting-started/quick-start/) to fetch the template. It supplies the heading and sign-off. These two fixed replies stand in for model output.
+
+```typescript wrap
+const ticket = 'Order 4821 was due yesterday.';
+const email = await client.getComposer('delayed-delivery', { input: { ticket } });
+
+const html = email.formatComposer({
+  deliveryAcknowledgement: { text: 'Sorry your delivery is late.\n' },
+  deliveryNextStep: { text: 'We can check the tracking for order 4821.' },
+});
+```
+
+For the example template, `html` contains this exact string.
+
+```html wrap
+<h2>Your delivery</h2>Sorry your delivery is late.<br>We can check the tracking for order 4821.<p>Thanks, the support team</p>
+```
+
 ## Run the email example
 
 [Download the Bun examples](/examples/drafting.zip) or [read composer.ts on GitHub](https://github.com/barclayd/promptly-package/blob/main/docs/examples/drafting/composer.ts). Unzip the download and run these commands inside the `drafting` folder with [Bun](https://bun.sh/).
@@ -18,23 +38,7 @@ bun run composer
 
 The script serves a local copy of the API response for the [delayed delivery email](/mcp/build-a-composer/). It uses the published TypeScript SDK with a local model resolver. You need no keys, workspace or model provider.
 
-Here’s the part to reuse. The heading and sign-off come from the template. The two replies stand in for model output.
-
-```typescript
-const ticket = 'Order 4821 was due yesterday.';
-const email = await client.getComposer('delayed-delivery', { input: { ticket } });
-
-const html = email.formatComposer({
-  deliveryAcknowledgement: { text: 'Sorry your delivery is late.\n' },
-  deliveryNextStep: { text: 'We can check the tracking for order 4821.' },
-});
-```
-
-The script checks that both prompts received `Ticket: Order 4821 was due yesterday.` and prints this exact HTML.
-
-```html wrap
-<h2>Your delivery</h2>Sorry your delivery is late.<br>We can check the tracking for order 4821.<p>Thanks, the support team</p>
-```
+Check that the terminal prints the HTML above. The script also checks that both prompts received `Ticket: Order 4821 was due yesterday.`
 
 **Try removing `\n` from the first reply.** The two prompt references are adjacent. Without the line break, the sentences run together and the script’s output check fails. In a live template, put the separator in the layout so it survives changes in model output.
 

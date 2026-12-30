@@ -9,6 +9,22 @@ Promptly's Model Context Protocol (MCP) server connects Claude, Codex, ChatGPT a
 
 Use the hosted endpoint `https://app.promptlycms.com/mcp` and sign in with your Promptly account. No local server or Promptly API key is required for MCP.
 
+## Connect a prompt CMS to Claude Code
+
+For a new connection, run this command in the project directory. It requests read access only. If you already have an entry named `promptly`, [check your current connection](/mcp/connect/#verify-the-connection) first.
+
+```bash wrap
+claude mcp add-json promptly '{"type":"http","url":"https://app.promptlycms.com/mcp","oauth":{"scopes":"mcp:read"}}'
+```
+
+Open `/mcp` in Claude Code, choose **promptly**, sign in and select **Read only**. Leave **Run tests** off. Reconnect, then ask Claude to check the workspace before reading a draft.
+
+```text wrap
+Call get_connection. Show me the workspaceId, scopes and canRunTests. Stop there.
+```
+
+Expect `mcp:read` and `canRunTests: false`. If you can find a prompt but Claude cannot use `publish_prompt`, check for `mcp:publish`. A read-only connection lacks that scope. Leave it that way for review. To release an approved draft, ask a teammate with publishing access or [reconnect with publishing permission](/mcp/connect/#troubleshooting) if your workspace role allows it.
+
 You can verify the endpoint in the [official MCP Registry](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.barclayd%2Fpromptly/versions/latest) or the [Glama connector directory](https://glama.ai/mcp/connectors/io.github.barclayd/promptly). Check that your client points directly to `app.promptlycms.com` before signing in.
 
 <LinkCard
