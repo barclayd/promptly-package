@@ -1,5 +1,13 @@
 # @promptlycms/prompts
 
+## 0.7.1
+
+### Patch Changes
+
+- [#41](https://github.com/barclayd/promptly-package/pull/41) [`0cdb927`](https://github.com/barclayd/promptly-package/commit/0cdb92790fa4c5742ee74166e111a4521436242a) Thanks [@barclayd](https://github.com/barclayd)! - Clarify search results for SDK and API guides and link Markdown downloads to their HTML documentation.
+
+- [#43](https://github.com/barclayd/promptly-package/pull/43) [`7e1dbc0`](https://github.com/barclayd/promptly-package/commit/7e1dbc0b7c7746cda3885c8434bdac09b066742e) Thanks [@barclayd](https://github.com/barclayd)! - Show the composer output up front, add a read-only MCP setup and connect the drafting guides to sample prompts.
+
 ## 0.7.0
 
 ### Minor Changes
