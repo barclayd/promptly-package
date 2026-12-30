@@ -50,13 +50,18 @@ export default defineConfig({
         baseUrl: 'https://github.com/barclayd/promptly-package/edit/main/docs/',
       },
       customCss: ['./src/styles/custom.css'],
+      routeMiddleware: './src/search.mjs',
       head: [
         {
           tag: 'meta',
           attrs: {
             property: 'og:image',
-            content: 'https://images.keepfre.sh/app/images/og-image.png',
+            content: 'https://promptlycms.com/social/promptly-cms.png',
           },
+        },
+        {
+          tag: 'meta',
+          attrs: { name: 'robots', content: 'max-image-preview:large' },
         },
       ],
       sidebar: [

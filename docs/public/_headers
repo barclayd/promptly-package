@@ -18,6 +18,12 @@
 /favicon.ico
   Cache-Control: public, max-age=604800
 
+# Keep Markdown available to readers and agents. Prefer the HTML guide in search.
+/index.md
+  Link: <https://docs.promptlycms.com/>; rel="canonical"
+/:section/:slug.md
+  Link: <https://docs.promptlycms.com/:section/:slug/>; rel="canonical"
+
 # Default for other static files
 /*
   X-Content-Type-Options: nosniff
